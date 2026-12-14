@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>ПОДХОД</title>
-  <meta name="description" content="Лаконичный дневник тренировок, прогресса и карты мышц">
+  <meta name="description" content="Простой и лаконичный дневник тренировок">
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet">
 
-  <link rel="stylesheet" href="./styles/tokens.css">
-  <link rel="stylesheet" href="./styles/app.css">
+  <link rel="stylesheet" href="./styles/tokens.css?v=8">
+  <link rel="stylesheet" href="./styles/app.css?v=8">
 </head>
 <body>
   <!-- Загрузочный экран -->
@@ -35,7 +35,7 @@
     <div class="splash-word"><span>ПОДХОД</span></div>
   </div>
 
-  <!-- Тост-уведомление с отменой -->
+  <!-- Тост-уведомление -->
   <div id="toast" class="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
     <button id="toastAction" class="toast-action" type="button" hidden></button>
@@ -44,81 +44,57 @@
   <!-- Основной каркас -->
   <div class="app">
     <header class="topbar">
-      <button class="brand pressable" id="brandBtn" type="button" aria-label="На главную">ПОДХОД</button>
+      <button class="brand pressable" id="brandBtn" type="button">ПОДХОД</button>
 
-      <nav class="topbar-nav" aria-label="Навигация">
-        <button class="topbar-link pressable" data-nav="home" type="button">сегодня</button>
-        <button class="topbar-link pressable" data-nav="history" type="button">история</button>
-        <button class="topbar-link pressable" data-nav="progress" type="button">прогресс</button>
+      <nav class="desktop-nav" aria-label="Разделы">
+        <button class="desktop-tab pressable" data-tab="logbook" type="button">тренировки</button>
+        <button class="desktop-tab pressable" data-tab="stats" type="button">статистика</button>
       </nav>
 
-      <button class="icon-btn pressable pressable-sm" id="settingsBtn" type="button" aria-label="Настройки и данные">
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/>
-          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
-          <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>
-        </svg>
-      </button>
+      <div class="topbar-right">
+        <button class="desktop-add-btn pressable" id="desktopAddBtn" type="button">+ тренировка</button>
+        <button class="icon-btn pressable pressable-sm" id="settingsBtn" type="button" aria-label="Данные и настройки">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+            <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
     </header>
 
     <main id="stage" class="stage"></main>
   </div>
 
-  <!-- Свёрнутая полоска активной тренировки (как в Hevy / Strong / Apple Music) -->
-  <button id="liveBar" class="live-bar pressable" type="button" hidden>
-    <span class="live-bar-left">
-      <span class="live-dot"></span>
-      <span class="live-bar-title">Тренировка</span>
-      <span class="live-bar-meta tnum" id="liveBarMeta">00:00</span>
-    </span>
-    <span class="live-bar-chevron" aria-hidden="true">↑</span>
-  </button>
-
-  <!-- Нижний таб-бар: 3 чистые вкладки (треугольник 1-2-3, один стиль иконок, без подписей-дублей) -->
-  <nav class="tabbar" id="tabbar" aria-label="Разделы">
-    <div class="tab-indicator" id="tabIndicator"></div>
-
-    <button class="tab-btn pressable pressable-sm" data-nav="home" type="button" aria-label="Сегодня">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="12" r="8"/>
-        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
-      </svg>
-    </button>
-
-    <button class="tab-btn pressable pressable-sm" data-nav="history" type="button" aria-label="История">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <rect x="4" y="5" width="16" height="15" rx="3"/>
-        <line x1="8" y1="3" x2="8" y2="7"/>
-        <line x1="16" y1="3" x2="16" y2="7"/>
-        <line x1="8" y1="12" x2="16" y2="12"/>
-        <line x1="8" y1="16" x2="13" y2="16"/>
-      </svg>
-    </button>
-
-    <button class="tab-btn pressable pressable-sm" data-nav="progress" type="button" aria-label="Прогресс и тело">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <polyline points="4 16 9.5 10.5 13.5 14 20 7.5"/>
-        <polyline points="15 7.5 20 7.5 20 12.5"/>
-      </svg>
-    </button>
-  </nav>
-
-  <!-- Полноэкранная активная тренировка (Overlay — фокус в зале без шума) -->
-  <section id="workoutOverlay" class="workout-overlay" aria-hidden="true">
-    <header class="wo-head">
-      <button class="icon-btn pressable pressable-sm" id="woMinimizeBtn" type="button" aria-label="Свернуть тренировку">
-        <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
-      </button>
-
-      <div class="wo-status">
-        <span class="wo-timer tnum" id="woTimer">00:00</span>
-        <button class="wo-rest-pill tnum pressable pressable-sm" id="woRestPill" type="button" hidden>отдых 1:30</button>
+  <!-- Нижняя панель на мобильном: 2 текстовых таба + круглая кнопка «+» (треугольник 1-2-3, без дублей иконок) -->
+  <div class="bottom-dock" id="bottomDock">
+    <div class="dock-inner">
+      <div class="dock-tabs" role="tablist" aria-label="Разделы">
+        <div class="dock-thumb" id="dockThumb"></div>
+        <button class="dock-tab pressable" data-tab="logbook" type="button">Тренировки</button>
+        <button class="dock-tab pressable" data-tab="stats" type="button">Статистика</button>
       </div>
 
-      <button class="wo-finish-btn pressable" id="woFinishBtn" type="button">Готово</button>
-    </header>
+      <button class="fab-add pressable pressable-sm" id="fabAddBtn" type="button" aria-label="Записать тренировку">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
 
-    <div class="wo-body" id="woBody"></div>
+  <!-- Чистый полноэкранный редактор тренировки (без таймеров и галочек) -->
+  <section id="editorOverlay" class="editor-overlay" aria-hidden="true">
+    <header class="ed-head">
+      <button class="btn-text pressable" id="edCancelBtn" type="button">Закрыть</button>
+      <label class="ed-date-pill pressable">
+        <span id="edDateLabel"></span>
+        <input type="date" id="edDateInput">
+      </label>
+      <button class="ed-save-btn pressable" id="edSaveBtn" type="button">Сохранить</button>
+    </header>
+    <div class="ed-body" id="edBody"></div>
   </section>
 
   <!-- Выдвижная панель (Bottom Sheet) -->
@@ -139,6 +115,6 @@
     <div class="sheet-body" id="sheetBody"></div>
   </section>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=8"></script>
 </body>
 </html>

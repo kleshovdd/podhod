@@ -1,5 +1,6 @@
 /* ==========================================================================
-   ПОДХОД v3 — Топовый фитнес-UX (Strong / Hevy / Apple Health) + Лаконичность
+   ПОДХОД — Максимально простой, чистый и плавный дневник тренировок
+   Белый фон, Geologica ≥16px, без теней/рамок/градиентов/таймеров/шума.
    ========================================================================== */
 
 *, *::before, *::after {
@@ -54,21 +55,21 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .splash.is-gone { display: none; }
 
 .splash-mark { display: flex; align-items: center; gap: 5px; height: 42px; }
-.splash-bar { display: block; border-radius: 3px; background: var(--text); animation: splashBarIn 480ms var(--ease-spring) both; }
+.splash-bar { display: block; border-radius: 3px; background: var(--text); animation: splashBarIn 460ms var(--ease-spring) both; }
 .splash-bar.b1 { width: 8px; height: 24px; animation-delay: 40ms; }
 .splash-bar.b2 { width: 8px; height: 38px; animation-delay: 85ms; }
 .splash-bar.b3 { width: 22px; height: 7px; border-radius: 2px; animation-delay: 130ms; }
 .splash-bar.b4 { width: 8px; height: 38px; animation-delay: 175ms; }
-.splash-bar.b5 { width: 8px; height: 24px; background: var(--ok); animation-delay: 225ms; }
+.splash-bar.b5 { width: 8px; height: 24px; background: var(--ok); animation-delay: 220ms; }
 
 .splash-word { font-size: 26px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; overflow: hidden; }
-.splash-word span { display: inline-block; animation: splashWordIn 440ms var(--ease-out) 140ms both; }
+.splash-word span { display: inline-block; animation: splashWordIn 420ms var(--ease-out) 130ms both; }
 
 @keyframes splashBarIn { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: scaleY(1); } }
 @keyframes splashWordIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
 
 /* ==========================================================================
-   АНИМАЦИИ И ТАКТИЛЬНОСТЬ
+   ПЛАВНАЯ ФИЗИКА И АНИМАЦИИ
    ========================================================================== */
 .pressable {
   transition: transform var(--t-tap) var(--ease-out), background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
@@ -80,8 +81,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 @keyframes viewEnterUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes viewEnterRight { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
 @keyframes viewEnterLeft { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes cardIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
-@keyframes checkPop { 0% { transform: scale(0.8); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes itemIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes drawLine { to { stroke-dashoffset: 0; } }
 
 /* ==========================================================================
@@ -92,11 +92,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   display: flex;
   flex-direction: column;
   padding-top: var(--safe-top);
-  padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
-}
-
-.app.has-live-bar {
-  padding-bottom: calc(var(--tabbar-h) + 64px + var(--safe-bottom));
+  padding-bottom: calc(96px + var(--safe-bottom));
 }
 
 .topbar {
@@ -107,7 +103,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--gutter) 10px;
+  padding: 14px var(--gutter) 12px;
   gap: 16px;
 }
 
@@ -119,20 +115,33 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   color: var(--text);
 }
 
-.topbar-nav { display: none; align-items: center; gap: 6px; }
-.topbar-link {
+.desktop-nav { display: none; align-items: center; gap: 6px; }
+.desktop-tab {
   padding: 8px 18px;
   border-radius: var(--r-pill);
   font-size: 17px;
   font-weight: 500;
   color: var(--text-2);
 }
-.topbar-link:hover { background: var(--surface); color: var(--text); }
-.topbar-link.is-active { background: var(--surface-2); color: var(--text); }
+.desktop-tab:hover { background: var(--surface); color: var(--text); }
+.desktop-tab.is-active { background: var(--surface-2); color: var(--text); }
+
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.desktop-add-btn {
+  display: none;
+  padding: 10px 20px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
 
 .icon-btn {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: var(--r-pill);
   display: inline-flex;
   align-items: center;
@@ -155,9 +164,13 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 
 .view {
   flex: 1;
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 8px var(--gutter) 24px;
   display: flex;
   flex-direction: column;
-  padding: 8px var(--gutter) 28px;
+  gap: 22px;
   animation: viewEnterUp 240ms var(--ease-out) both;
 }
 .view.enter-right { animation-name: viewEnterRight; }
@@ -165,11 +178,11 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 
 .page-head {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
 }
+
 .page-title {
   margin: 0;
   font-size: var(--fs-h);
@@ -177,13 +190,14 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   line-height: var(--lh-head);
   letter-spacing: -0.025em;
 }
-.page-meta { font-size: var(--fs-caption); color: var(--text-2); }
+
+.page-meta { font-size: 16px; color: var(--text-2); }
 
 /* Кнопки */
 .btn-primary {
   width: 100%;
-  min-height: 56px;
-  padding: 15px 26px;
+  min-height: 54px;
+  padding: 14px 24px;
   border-radius: var(--r-pill);
   background: var(--text);
   color: #FFFFFF;
@@ -195,15 +209,14 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   gap: 8px;
   white-space: nowrap;
 }
-.btn-primary.is-ok { background: var(--ok); }
 
 .btn-secondary {
-  min-height: 48px;
-  padding: 12px 20px;
+  min-height: 46px;
+  padding: 11px 18px;
   border-radius: var(--r-pill);
   background: var(--surface);
   color: var(--text);
-  font-size: var(--fs-caption);
+  font-size: 16px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -215,8 +228,8 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .btn-secondary.is-bad { background: var(--bad-soft); color: var(--bad-text); }
 
 .btn-text {
-  padding: 6px 4px;
-  font-size: var(--fs-caption);
+  padding: 6px 2px;
+  font-size: 16px;
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
@@ -224,631 +237,67 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .btn-text:hover { color: var(--text); }
 
 /* ==========================================================================
-   ЭКРАН 1: СЕГОДНЯ (ЖИВОЙ, ЦЕЛЬНЫЙ, С КАРТОЙ ТЕЛА И РИТМОМ НЕДЕЛИ)
+   ЭКРАН 1: ТРЕНИРОВКИ (ИСТОРИЯ + 1 СМАХИВАЕМАЯ КАРТОЧКА ПОХВАЛЫ/СОВЕТА)
    ========================================================================== */
-.home-stack {
-  flex: 1;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 18px;
-  min-height: calc(100dvh - var(--tabbar-h) - var(--safe-top) - var(--safe-bottom) - 96px);
-}
-
-.home-top-group {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-/* Полоска последних 7 дней (как в Apple Fitness / Gentler Streak) */
-.week-strip {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
-}
-
-.day-cell {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 2px;
-}
-
-.day-wd {
-  font-size: 16px;
-  color: var(--text-2);
-  font-weight: 400;
-  text-transform: lowercase;
-}
-
-.day-num {
-  width: 38px;
-  height: 38px;
-  border-radius: var(--r-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-2);
-  background: var(--surface);
-}
-
-.day-cell.is-trained .day-num {
-  background: var(--ok);
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-.day-cell.is-today .day-wd {
-  color: var(--text);
-  font-weight: 600;
-}
-
-.day-cell.is-today:not(.is-trained) .day-num {
-  background: var(--text);
-  color: #FFFFFF;
-  font-weight: 600;
-}
-
-/* Главная визуальная карточка: цифры + живая мини-карта тела */
-.hero-card {
-  width: 100%;
-  background: var(--surface);
-  border-radius: var(--r-outer);
-  padding: 22px 22px 20px;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: center;
-  gap: 16px;
-  text-align: left;
-}
-.hero-card:hover { background: var(--surface-2); }
-
-.hero-metrics {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-
-.hero-big-row {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.hero-big-num {
-  font-size: clamp(54px, 13vw, 76px);
-  font-weight: 600;
-  line-height: 0.94;
-  letter-spacing: -0.04em;
-  color: var(--text);
-}
-
-.hero-big-lbl {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.hero-mini-stats {
-  display: flex;
-  gap: 18px;
-  flex-wrap: wrap;
-}
-
-.hero-mini-item {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.hero-mini-val {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text);
-  line-height: 1.1;
-}
-
-.hero-mini-lbl {
-  font-size: 16px;
-  color: var(--text-2);
-}
-
-.hero-body-preview {
-  width: 96px;
-  height: 168px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.bm-svg.is-mini {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* Свайпаемая карточка похвалы / рекомендации */
-.swipe-zone {
-  width: 100%;
-  position: relative;
-}
-
 .tip-card {
   width: 100%;
-  padding: 18px 20px;
-  border-radius: var(--r-outer);
-  background: var(--surface);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  text-align: left;
-  touch-action: pan-y;
-  cursor: grab;
-  animation: cardIn 260ms var(--ease-out) both;
-  transition: transform 280ms var(--ease-out), opacity 220ms var(--ease-out);
-  will-change: transform, opacity;
-}
-
-.tip-card.is-ok { background: var(--ok-soft); }
-.tip-card.is-dragging { transition: none; cursor: grabbing; }
-.tip-card.is-leaving-left { transform: translateX(-115%) rotate(-5deg); opacity: 0; }
-.tip-card.is-leaving-right { transform: translateX(115%) rotate(5deg); opacity: 0; }
-
-.tip-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.tip-label { font-size: var(--fs-caption); font-weight: 500; color: var(--text-2); }
-.tip-card.is-ok .tip-label { color: var(--ok-text); }
-
-.tip-close {
-  width: 30px;
-  height: 30px;
-  margin: -5px -6px -5px 0;
-  border-radius: var(--r-pill);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-2);
-  font-size: 20px;
-}
-.tip-close:hover { background: rgba(10, 10, 10, 0.06); color: var(--text); }
-
-.tip-text { font-size: var(--fs-body); line-height: 1.35; color: var(--text); font-weight: 500; }
-.tip-sub { font-size: var(--fs-caption); color: var(--text-2); }
-.tip-card.is-ok .tip-sub { color: var(--ok-text); }
-
-/* Нижний блок действий (зона большого пальца) */
-.home-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: 100%;
-}
-
-.repeat-last-btn {
-  width: 100%;
-  min-height: 50px;
-  padding: 12px 20px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-.repeat-last-btn:hover { background: var(--surface-2); }
-.repeat-last-meta { color: var(--text-2); white-space: nowrap; }
-
-/* ==========================================================================
-   АКТИВНАЯ ТРЕНИРОВКА (FULLSCREEN OVERLAY — STRONG / HEVY 1-TAP UX)
-   ========================================================================== */
-.workout-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 150;
-  background: var(--bg);
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--safe-top);
-  transform: translateY(102%);
-  transition: transform 340ms var(--ease-out);
-  will-change: transform;
-  pointer-events: none;
-}
-
-.workout-overlay.is-open {
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-.wo-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px var(--gutter);
-  border-bottom: 1px solid var(--hairline);
-  background: var(--bg);
-  flex-shrink: 0;
-}
-
-.wo-status {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.wo-timer {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.wo-rest-pill {
-  padding: 6px 12px;
-  border-radius: var(--r-pill);
-  background: var(--ok-soft);
-  color: var(--ok-text);
-  font-size: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-  animation: checkPop 280ms var(--ease-spring);
-}
-
-.wo-finish-btn {
-  padding: 10px 20px;
-  border-radius: var(--r-pill);
-  background: var(--ok);
-  color: #FFFFFF;
-  font-size: 16px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.wo-finish-btn.is-muted {
-  background: var(--surface-2);
-  color: var(--text-2);
-}
-
-.wo-body {
-  flex: 1;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  padding: 18px var(--gutter) calc(40px + var(--safe-bottom));
-}
-
-.wo-inner {
-  max-width: 680px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-}
-
-.wo-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.date-pill {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  font-size: 16px;
-  font-weight: 500;
-  white-space: nowrap;
-  flex-shrink: 0;
-  cursor: pointer;
-}
-.date-pill input[type="date"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-
-/* Карточка упражнения в тренировке — чистая поверхность #F5F6F8, 1-тап подход! */
-.ex-card {
-  background: var(--surface);
-  border-radius: var(--r-outer);
-  padding: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  animation: cardIn 240ms var(--ease-out) both;
-}
-
-.ex-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.ex-card-title-col {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.ex-card-title-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.ex-card-name {
-  font-size: var(--fs-sub);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.unit-cycle-btn {
-  padding: 3px 10px;
-  border-radius: var(--r-pill);
-  background: var(--bg);
-  color: var(--text-2);
-  font-size: 16px;
-  font-weight: 500;
-}
-.unit-cycle-btn:hover { color: var(--text); }
-
-.ex-card-ghost {
-  font-size: 16px;
-  color: var(--text-2);
-}
-
-.ex-pr-pill {
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--ok-text);
-}
-
-/* Строка подхода Strong/Hevy: номер · [вес] × [повторы] · (✓) */
-.set-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.set-row {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) 16px minmax(0, 1fr) 46px;
-  align-items: center;
-  gap: 8px;
-  padding: 6px;
-  border-radius: var(--r-inner);
-  background: var(--bg);
-  transition: background-color 220ms var(--ease-out);
-}
-
-.set-row.is-bw {
-  grid-template-columns: 28px minmax(0, 1fr) 46px;
-}
-
-.set-row.is-done {
-  background: var(--ok-soft);
-}
-
-.set-num-btn {
-  width: 28px;
-  height: 36px;
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.set-row.is-done .set-num-btn { color: var(--ok-text); font-weight: 600; }
-
-.set-x {
-  text-align: center;
-  color: var(--text-3);
-  font-size: 16px;
-}
-
-.set-field {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  min-height: 44px;
-  padding: 0 10px;
-  border-radius: 10px;
-  background: var(--surface);
-  min-width: 0;
-}
-
-.set-row.is-done .set-field {
-  background: rgba(255, 255, 255, 0.72);
-}
-
-.set-input {
-  width: 100%;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  text-align: center;
-  font-size: 19px;
-  font-weight: 600;
-  color: var(--text);
-  outline: none;
-  -moz-appearance: textfield;
-}
-.set-input::-webkit-inner-spin-button,
-.set-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
-.set-input::placeholder { color: var(--text-3); font-weight: 400; }
-
-.set-unit-suffix {
-  font-size: 16px;
-  color: var(--text-3);
-  flex-shrink: 0;
-}
-
-.check-circle {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  color: var(--text-3);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  font-weight: 600;
-  transition: background-color 180ms, color 180ms, transform 120ms;
-}
-
-.set-row.is-done .check-circle {
-  background: var(--ok);
-  color: #FFFFFF;
-  animation: checkPop 300ms var(--ease-spring);
-}
-
-.add-set-btn {
-  width: 100%;
-  min-height: 44px;
-  border-radius: var(--r-inner);
-  background: var(--bg);
-  color: var(--text-2);
-  font-size: 16px;
-  font-weight: 500;
-}
-.add-set-btn:hover { color: var(--text); }
-
-/* Пустой экран активной тренировки */
-.wo-empty {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  padding-top: 8px;
-}
-
-.template-card {
-  width: 100%;
-  text-align: left;
   padding: 16px 18px;
   border-radius: var(--r-outer);
   background: var(--surface);
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  touch-action: pan-y;
+  cursor: grab;
+  animation: itemIn 240ms var(--ease-out) both;
+  transition: transform 260ms var(--ease-out), opacity 220ms var(--ease-out);
+  will-change: transform, opacity;
 }
-.template-card:hover { background: var(--surface-2); }
-.template-title { font-size: var(--fs-body); font-weight: 600; color: var(--text); }
-.template-sub { font-size: 16px; color: var(--text-2); }
+.tip-card.is-ok { background: var(--ok-soft); }
+.tip-card.is-dragging { transition: none; cursor: grabbing; }
+.tip-card.is-leaving-left { transform: translateX(-115%) rotate(-4deg); opacity: 0; }
+.tip-card.is-leaving-right { transform: translateX(115%) rotate(4deg); opacity: 0; }
 
-/* Свёрнутая живая полоска активной тренировки */
-.live-bar {
-  position: fixed;
-  left: var(--gutter);
-  right: var(--gutter);
-  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px);
-  max-width: 640px;
-  margin: 0 auto;
-  z-index: 55;
-  height: 52px;
-  padding: 0 20px;
+.tip-content { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.tip-label { font-size: 16px; font-weight: 500; color: var(--text-2); }
+.tip-card.is-ok .tip-label { color: var(--ok-text); }
+.tip-text { font-size: var(--fs-body); color: var(--text); line-height: 1.35; }
+
+.tip-close {
+  width: 30px;
+  height: 30px;
+  margin: -4px -6px 0 0;
   border-radius: var(--r-pill);
-  background: var(--text);
-  color: #FFFFFF;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  animation: cardIn 260ms var(--ease-spring) both;
-}
-
-.live-bar[hidden] { display: none; }
-
-.live-bar-left { display: flex; align-items: center; gap: 10px; }
-.live-dot { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--ok); }
-.live-bar-title { font-size: 16px; font-weight: 600; }
-.live-bar-meta { font-size: 16px; opacity: 0.72; }
-.live-bar-chevron { font-size: 18px; }
-
-/* ==========================================================================
-   ЭКРАН 2: ИСТОРИЯ (КАЛЕНДАРЬ АКТИВНОСТИ + КАРТОЧКИ ТРЕНИРОВОК)
-   ========================================================================== */
-.history-stack {
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* 12-недельная сетка ритма (как в GitHub / Apple Fitness) */
-.activity-card {
-  background: var(--surface);
-  border-radius: var(--r-outer);
-  padding: 18px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.activity-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.activity-grid {
-  display: grid;
-  grid-template-columns: repeat(16, 1fr);
-  gap: 6px;
-}
-
-.act-dot {
-  aspect-ratio: 1;
-  border-radius: 5px;
-  background: var(--surface-2);
-}
-
-.act-dot.is-1 { background: #9CE1AE; }
-.act-dot.is-2 { background: var(--ok); }
-.act-dot.is-pr { background: var(--text); }
-
-.seg-switch {
   display: inline-flex;
-  gap: 4px;
-  background: var(--surface);
-  padding: 4px;
-  border-radius: var(--r-pill);
-}
-.seg-btn {
-  padding: 8px 16px;
-  border-radius: var(--r-pill);
-  font-size: 16px;
-  font-weight: 500;
+  align-items: center;
+  justify-content: center;
   color: var(--text-2);
+  font-size: 20px;
+  flex-shrink: 0;
 }
-.seg-btn.is-active { background: var(--bg); color: var(--text); }
+.tip-close:hover { background: rgba(10, 10, 10, 0.06); color: var(--text); }
 
+/* Простой поиск по записям */
+.search-field {
+  background: var(--surface);
+  border-radius: var(--r-pill);
+  padding: 11px 18px;
+}
+.search-input {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 17px;
+  color: var(--text);
+  outline: none;
+}
+.search-input::placeholder { color: var(--text-3); }
+
+/* Список тренировок по месяцам (стиль чистых заметок) */
 .month-group { display: flex; flex-direction: column; gap: 10px; }
-.month-title { font-size: 16px; font-weight: 600; color: var(--text-2); padding-left: 4px; }
+.month-title { font-size: 16px; font-weight: 600; color: var(--text-2); padding-left: 2px; }
 
 .workout-card {
   width: 100%;
@@ -869,126 +318,33 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   gap: 10px;
 }
 
-.wc-date-row { display: flex; align-items: baseline; gap: 10px; }
 .wc-date { font-size: var(--fs-body); font-weight: 600; color: var(--text); }
 .wc-pr { font-size: 16px; font-weight: 600; color: var(--ok-text); }
-.wc-meta { font-size: 16px; color: var(--text-2); white-space: nowrap; }
 
-.wc-lines {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
+.wc-lines { display: flex; flex-direction: column; gap: 5px; }
 .wc-line {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
+  gap: 14px;
   font-size: 16px;
 }
-.wc-ex-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wc-ex-val { color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
+.wc-ex { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-sets { color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
 
 /* ==========================================================================
-   ЭКРАН 3: ПРОГРЕСС (ИНТЕРАКТИВНАЯ КАРТА ТЕЛА + ГРАФИКИ APPLE HEALTH)
+   ЭКРАН 2: СТАТИСТИКА (3 ЦИФРЫ + ГРАФИК + РЕКОРДЫ + СПОКОЙНЫЕ МЫШЦЫ)
    ========================================================================== */
-.progress-stack {
-  width: 100%;
-  max-width: 820px;
-  margin: 0 auto;
+.kpi-strip {
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* Анатомическая сцена (Спереди + Сзади рядом!) */
-.body-stage {
-  background: var(--surface);
-  border-radius: var(--r-outer);
-  padding: 20px 14px 16px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  align-items: center;
-  justify-items: center;
-}
-
-.body-col {
-  width: 100%;
-  max-width: 195px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-}
-
-.body-side-lbl {
-  font-size: 16px;
-  color: var(--text-2);
-}
-
-.bm-svg {
-  width: 100%;
-  height: auto;
-  max-height: 290px;
-  display: block;
-}
-
-.bm-region {
-  cursor: pointer;
-  transition: fill 220ms var(--ease-out), opacity 200ms var(--ease-out);
-}
-.bm-region:hover { opacity: 0.85 !important; }
-
-/* Карточка выбранной мышцы под телом */
-.muscle-detail-card {
-  background: var(--surface);
-  border-radius: var(--r-outer);
-  padding: 18px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  gap: 28px;
   flex-wrap: wrap;
 }
 
-.md-info { display: flex; flex-direction: column; gap: 4px; }
-.md-title { font-size: var(--fs-sub); font-weight: 600; display: flex; align-items: baseline; gap: 10px; }
-.md-sets { font-size: 16px; font-weight: 500; color: var(--ok-text); }
-.md-sub { font-size: 16px; color: var(--text-2); }
+.kpi-box { display: flex; flex-direction: column; gap: 2px; }
+.kpi-val { font-size: 32px; font-weight: 600; line-height: 1.05; letter-spacing: -0.03em; }
+.kpi-lbl { font-size: 16px; color: var(--text-2); }
 
-.muscle-chips-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.m-chip {
-  padding: 9px 15px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  font-size: 16px;
-  font-weight: 500;
-  color: var(--text);
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.m-chip:hover { background: var(--surface-2); }
-.m-chip.is-selected { background: var(--text); color: #FFFFFF; }
-.m-chip.is-muted { opacity: 0.45; }
-
-.m-chip-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: var(--r-pill);
-  background: var(--surface-3);
-}
-.m-chip-dot.is-ok { background: var(--ok); }
-.m-chip-dot.is-mid { background: #7AD692; }
-
-/* Графики упражнений */
 .filter-strip {
   display: flex;
   gap: 8px;
@@ -1021,12 +377,12 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   gap: 14px;
 }
 
-/* Фиксированная высота шапки — 0 px смещения при выборе точек! */
+/* Фиксированная высота шапки графика — 0 px прыжков! */
 .chart-readout {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-height: 76px;
+  min-height: 74px;
   justify-content: center;
 }
 
@@ -1038,7 +394,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 }
 
 .chart-big-val {
-  font-size: clamp(34px, 8vw, 52px);
+  font-size: clamp(32px, 8vw, 48px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
@@ -1053,105 +409,353 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
   text-overflow: ellipsis;
 }
 
-.chart-svg { width: 100%; height: auto; display: block; }
-.chart-line-path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: drawLine 620ms var(--ease-out) forwards; }
-
-.unit-row { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.unit-row { display: inline-flex; gap: 6px; }
 .unit-pill {
-  padding: 7px 14px;
+  padding: 6px 14px;
   border-radius: var(--r-pill);
   background: var(--bg);
   font-size: 16px;
-  color: var(--text-2);
   font-weight: 500;
+  color: var(--text-2);
 }
 .unit-pill.is-active { background: var(--text); color: #FFFFFF; }
-.unit-pill.on-white { background: var(--surface); }
-.unit-pill.on-white.is-active { background: var(--text); color: #FFFFFF; }
 
-.session-table { display: flex; flex-direction: column; }
-.session-tr {
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-line-path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: drawLine 600ms var(--ease-out) forwards; }
+
+.section-block { display: flex; flex-direction: column; gap: 10px; }
+.section-label { font-size: 16px; font-weight: 600; color: var(--text-2); }
+
+.simple-table { display: flex; flex-direction: column; }
+.simple-row {
   display: grid;
-  grid-template-columns: 92px 1fr auto;
+  grid-template-columns: 84px 1fr auto;
   gap: 12px;
-  padding: 13px 0;
+  padding: 12px 0;
   align-items: baseline;
   border-bottom: 1px solid var(--hairline);
+  font-size: 16px;
 }
-.session-tr:last-child { border-bottom: 0; }
-.session-date { font-size: 16px; color: var(--text-2); }
-.session-sets { font-size: var(--fs-body); font-weight: 500; }
-.session-delta { font-size: 16px; font-weight: 500; text-align: right; white-space: nowrap; }
-.delta-ok { color: var(--ok-text); }
-.delta-neutral { color: var(--text-2); }
+.simple-row:last-child { border-bottom: 0; }
+.sr-muted { color: var(--text-2); white-space: nowrap; }
+.sr-main { font-size: var(--fs-body); font-weight: 500; color: var(--text); }
+.sr-ok { color: var(--ok-text); font-weight: 600; white-space: nowrap; }
+
+/* Короткий спокойный список групп мышц внизу статистики */
+.muscle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.muscle-row:last-child { border-bottom: 0; }
+.muscle-row.is-muted { opacity: 0.42; }
+.mr-left { display: flex; align-items: baseline; gap: 10px; }
+.mr-name { font-size: var(--fs-body); font-weight: 500; }
+.mr-sets { font-size: 16px; color: var(--text-2); }
+.mr-right { display: flex; align-items: center; gap: 10px; }
+.mr-days { font-size: 16px; color: var(--text-2); white-space: nowrap; }
+.mr-hide {
+  font-size: 16px;
+  color: var(--text-2);
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+}
+.mr-hide:hover { background: var(--surface-2); color: var(--text); }
 
 /* ==========================================================================
-   НИЖНИЙ ТАБ-БАР (3 ИКОНКИ ОДНОГО СТИЛЯ)
+   НИЖНЯЯ ПАНЕЛЬ НА МОБИЛЬНОМ (2 ТАБА + КНОПКА «+» — ЧИСТО И ПЛАВНО)
    ========================================================================== */
-.tabbar {
+.bottom-dock {
   position: fixed;
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(var(--tabbar-h) + var(--safe-bottom));
-  padding-bottom: var(--safe-bottom);
+  z-index: 60;
   background: var(--bg);
   border-top: 1px solid var(--hairline);
-  z-index: 60;
+  padding: 10px var(--gutter) calc(12px + var(--safe-bottom));
+}
+
+.dock-inner {
+  max-width: 520px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dock-tabs {
+  flex: 1;
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: var(--r-pill);
+  height: 54px;
   align-items: center;
 }
 
-.tab-indicator {
+.dock-thumb {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 33.3333%;
-  height: 2.5px;
-  display: flex;
-  justify-content: center;
-  pointer-events: none;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: var(--r-pill);
+  background: var(--bg);
   transition: transform 300ms var(--ease-spring);
+  will-change: transform;
+  pointer-events: none;
 }
-.tab-indicator::after {
-  content: "";
-  width: 30px;
-  height: 100%;
+
+.dock-tab {
+  position: relative;
+  z-index: 1;
+  height: 46px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+  border-radius: var(--r-pill);
+}
+.dock-tab.is-active { color: var(--text); font-weight: 600; }
+
+.fab-add {
+  width: 54px;
+  height: 54px;
   border-radius: var(--r-pill);
   background: var(--text);
-}
-
-.tab-btn {
-  height: var(--tabbar-h);
-  display: flex;
+  color: #FFFFFF;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: var(--text-3);
+  flex-shrink: 0;
 }
-.tab-btn svg {
+.fab-add svg {
   width: 24px;
   height: 24px;
   stroke: currentColor;
   fill: none;
-  stroke-width: 1.9;
+  stroke-width: 2.2;
   stroke-linecap: round;
-  stroke-linejoin: round;
-  transition: transform 220ms var(--ease-spring), color 180ms;
 }
-.tab-btn.is-active { color: var(--text); }
-.tab-btn.is-active svg { transform: scale(1.1); stroke-width: 2.2; }
 
 @media (min-width: 820px) {
-  .topbar-nav { display: flex; }
-  .tabbar { display: none; }
-  .app { padding-bottom: 0; }
-  .app.has-live-bar { padding-bottom: 76px; }
-  .live-bar { bottom: 18px; }
+  .desktop-nav { display: flex; }
+  .desktop-add-btn { display: inline-flex; }
+  .bottom-dock { display: none; }
+  .app { padding-bottom: 32px; }
 }
 
 /* ==========================================================================
-   BOTTOM SHEET, ПОЛЯ, ПОИСК, ТОСТ
+   РЕДАКТОР ТРЕНИРОВКИ (ПРОСТО, ЧИСТО, БЕЗ ТАЙМЕРОВ И ГАЛОЧЕК)
+   ========================================================================== */
+.editor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  transform: translateY(102%);
+  transition: transform 320ms var(--ease-out);
+  will-change: transform;
+  pointer-events: none;
+}
+.editor-overlay.is-open { transform: translateY(0); pointer-events: auto; }
+
+.ed-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.ed-date-pill {
+  position: relative;
+  padding: 8px 14px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ed-date-pill input[type="date"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+.ed-save-btn {
+  padding: 10px 18px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ed-save-btn.is-muted { background: var(--surface-2); color: var(--text-2); }
+
+.ed-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px var(--gutter) calc(40px + var(--safe-bottom));
+}
+
+.ed-inner {
+  max-width: 640px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* Быстрый выбор упражнений прямо на экране */
+.quick-add-box {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ex-chip {
+  padding: 10px 16px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+}
+.ex-chip:hover { background: var(--surface-2); }
+
+/* Блок одного упражнения в редакторе — максимально чисто */
+.ed-ex {
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: itemIn 220ms var(--ease-out) both;
+}
+
+.ed-ex-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ed-ex-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ed-ex-title-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ed-ex-name { font-size: var(--fs-sub); font-weight: 600; line-height: 1.2; }
+
+.unit-cycle-btn {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+.unit-cycle-btn:hover { color: var(--text); }
+
+.ed-ex-last { font-size: 16px; color: var(--text-2); }
+
+.ed-sets { display: flex; flex-direction: column; gap: 8px; }
+
+.ed-set-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 16px minmax(0, 1fr) 36px;
+  align-items: center;
+  gap: 8px;
+  animation: itemIn 180ms var(--ease-out) both;
+}
+.ed-set-row.is-bw {
+  grid-template-columns: 24px minmax(0, 1fr) 36px;
+}
+
+.ed-set-num {
+  font-size: 16px;
+  color: var(--text-2);
+  text-align: center;
+}
+
+.ed-set-x { text-align: center; color: var(--text-3); font-size: 16px; }
+
+.ed-input-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.ed-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+  outline: none;
+  -moz-appearance: textfield;
+}
+.ed-input::-webkit-inner-spin-button,
+.ed-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.ed-input::placeholder { color: var(--text-3); font-weight: 400; }
+
+.ed-suffix { font-size: 16px; color: var(--text-3); flex-shrink: 0; }
+
+.ed-del-set {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-pill);
+  color: var(--text-3);
+  font-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.ed-del-set:hover { background: var(--surface-2); color: var(--text); }
+
+.ed-add-set {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 500;
+}
+.ed-add-set:hover { background: var(--surface-2); }
+
+.ed-footer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   BOTTOM SHEET & ТОСТ
    ========================================================================== */
 .sheet-backdrop {
   position: fixed;
@@ -1185,7 +789,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 
 @media (min-width: 760px) {
   .sheet {
-    max-width: 580px;
+    max-width: 560px;
     left: 50%;
     right: auto;
     width: 100%;
@@ -1239,7 +843,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .picker-item {
   width: 100%;
   text-align: left;
-  padding: 14px 14px;
+  padding: 13px 14px;
   border-radius: var(--r-inner);
   display: flex;
   align-items: center;
@@ -1291,7 +895,3 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .toast.is-ok { background: var(--ok); }
 .toast.is-show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
 .toast-action { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
-
-.celebrate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 8px 0; }
-.celebrate-num { font-size: clamp(64px, 16vw, 96px); font-weight: 600; line-height: 0.95; letter-spacing: -0.04em; color: var(--ok); }
-.celebrate-pr { width: 100%; padding: 14px 16px; border-radius: var(--r-inner); background: var(--ok-soft); color: var(--ok-text); font-size: 16px; font-weight: 500; text-align: left; }

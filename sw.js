@@ -1,18 +1,17 @@
-const CACHE_NAME = 'podhod-v6';
+const CACHE_NAME = 'podhod-v8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './styles/tokens.css',
-  './styles/app.css',
+  './styles/tokens.css?v=8',
+  './styles/app.css?v=8',
+  './js/app.js?v=8',
   './js/catalog.js',
   './js/parser.js',
-  './js/bodymap.js',
   './js/seedData.js',
   './js/storage.js',
   './js/analytics.js',
   './js/charts.js',
-  './js/app.js',
   './icons/icon.svg',
   './icons/icon-180.png',
   './icons/icon-192.png',
@@ -20,9 +19,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
   self.skipWaiting();
 });
 
@@ -40,11 +37,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
-
-  // Не кэшируем GitHub API (синхронизация)
   if (url.hostname === 'api.github.com') return;
 
-  // Шрифты Google — cache-first, чтобы в зале без сети всё работало мгновенно
+  // Шрифты Google — cache-first для мгновенной работы офлайн
   if (url.hostname.includes('fonts.googleapis.com') || url.hostname.includes('fonts.gstatic.com')) {
     event.respondWith(
       caches.match(request).then((cached) => {
@@ -59,19 +54,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Приложение — stale-while-revalidate: мгновенный старт + тихое обновление
+  // Приложение — network-first (всегда свежая версия при наличии сети, мгновенный кэш офлайн в зале)
   event.respondWith(
-    caches.match(request).then((cached) => {
-      const fetchPromise = fetch(request)
-        .then((res) => {
-          if (res && res.status === 200) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(request, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
+    fetch(request)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request))
   );
 });
