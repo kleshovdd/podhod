@@ -1,4 +1,4 @@
-const CACHE_NAME = 'podhod-v3';
+const CACHE_NAME = 'podhod-v5';
 const ASSETS = [
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS = [
   './styles/app.css',
   './js/catalog.js',
   './js/parser.js',
+  './js/bodymap.js',
   './js/seedData.js',
   './js/storage.js',
   './js/analytics.js',

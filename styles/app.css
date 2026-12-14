@@ -1,6 +1,5 @@
 /* ==========================================================================
-   ПОДХОД — Максимально простой и лаконичный интерфейс
-   Только суть, спокойная типографика, плавные анимации, запись как в заметках.
+   ПОДХОД v3 — Топовый фитнес-UX (Strong / Hevy / Apple Health) + Лаконичность
    ========================================================================== */
 
 *, *::before, *::after {
@@ -29,27 +28,11 @@ body {
   -webkit-user-select: none;
 }
 
-input, textarea, button {
-  font: inherit;
-  color: inherit;
-}
+input, textarea, button { font: inherit; color: inherit; }
+input, textarea { user-select: text; -webkit-user-select: text; }
+button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
 
-input, textarea {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-button {
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.tnum {
-  font-variant-numeric: tabular-nums;
-}
+.tnum { font-variant-numeric: tabular-nums; }
 
 /* ==========================================================================
    ЗАГРУЗОЧНЫЙ ЭКРАН
@@ -63,110 +46,46 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--s3);
-  transition: opacity 400ms var(--ease-out), transform 440ms var(--ease-out);
+  gap: 20px;
+  transition: opacity 380ms var(--ease-out), transform 420ms var(--ease-out);
   will-change: opacity, transform;
 }
-
-.splash.is-leaving {
-  opacity: 0;
-  transform: scale(1.03);
-  pointer-events: none;
-}
-
+.splash.is-leaving { opacity: 0; transform: scale(1.03); pointer-events: none; }
 .splash.is-gone { display: none; }
 
-.splash-mark {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  height: 44px;
-}
+.splash-mark { display: flex; align-items: center; gap: 5px; height: 42px; }
+.splash-bar { display: block; border-radius: 3px; background: var(--text); animation: splashBarIn 480ms var(--ease-spring) both; }
+.splash-bar.b1 { width: 8px; height: 24px; animation-delay: 40ms; }
+.splash-bar.b2 { width: 8px; height: 38px; animation-delay: 85ms; }
+.splash-bar.b3 { width: 22px; height: 7px; border-radius: 2px; animation-delay: 130ms; }
+.splash-bar.b4 { width: 8px; height: 38px; animation-delay: 175ms; }
+.splash-bar.b5 { width: 8px; height: 24px; background: var(--ok); animation-delay: 225ms; }
 
-.splash-bar {
-  display: block;
-  border-radius: 3px;
-  background: var(--text);
-  animation: splashBarIn 500ms var(--ease-spring) both;
-}
+.splash-word { font-size: 26px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; overflow: hidden; }
+.splash-word span { display: inline-block; animation: splashWordIn 440ms var(--ease-out) 140ms both; }
 
-.splash-bar.b1 { width: 8px; height: 26px; animation-delay: 40ms; }
-.splash-bar.b2 { width: 8px; height: 40px; animation-delay: 90ms; }
-.splash-bar.b3 { width: 22px; height: 7px; border-radius: 2px; animation-delay: 140ms; }
-.splash-bar.b4 { width: 8px; height: 40px; animation-delay: 190ms; }
-.splash-bar.b5 { width: 8px; height: 26px; background: var(--ok); animation-delay: 250ms; }
-
-.splash-word {
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  overflow: hidden;
-}
-
-.splash-word span {
-  display: inline-block;
-  animation: splashWordIn 460ms var(--ease-out) 150ms both;
-}
-
-@keyframes splashBarIn {
-  from { opacity: 0; transform: scaleY(0.2); }
-  to { opacity: 1; transform: scaleY(1); }
-}
-
-@keyframes splashWordIn {
-  from { opacity: 0; transform: translateY(100%); }
-  to { opacity: 1; transform: translateY(0); }
-}
+@keyframes splashBarIn { from { opacity: 0; transform: scaleY(0.2); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes splashWordIn { from { opacity: 0; transform: translateY(100%); } to { opacity: 1; transform: translateY(0); } }
 
 /* ==========================================================================
-   ПЛАВНЫЕ МИКРОАНИМАЦИИ
+   АНИМАЦИИ И ТАКТИЛЬНОСТЬ
    ========================================================================== */
 .pressable {
   transition: transform var(--t-tap) var(--ease-out), background-color var(--t-fast) var(--ease-out), color var(--t-fast) var(--ease-out), opacity var(--t-fast) var(--ease-out);
   will-change: transform;
 }
-
-.pressable:active { transform: scale(0.965); }
+.pressable:active { transform: scale(0.97); }
 .pressable-sm:active { transform: scale(0.92); }
 
-@keyframes viewEnterRight {
-  from { opacity: 0; transform: translateX(16px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes viewEnterLeft {
-  from { opacity: 0; transform: translateX(-16px); }
-  to { opacity: 1; transform: translateX(0); }
-}
-
-@keyframes viewEnterUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes cardIn {
-  from { opacity: 0; transform: scale(0.96) translateY(8px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-
-@keyframes numberTick {
-  from { opacity: 0.4; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes lineAppear {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes barGrowX {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
+@keyframes viewEnterUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes viewEnterRight { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes viewEnterLeft { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes cardIn { from { opacity: 0; transform: scale(0.96) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+@keyframes checkPop { 0% { transform: scale(0.8); } 55% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes drawLine { to { stroke-dashoffset: 0; } }
 
 /* ==========================================================================
-   КАРКАС ПРИЛОЖЕНИЯ
+   КАРКАС И ШАПКА
    ========================================================================== */
 .app {
   min-height: 100dvh;
@@ -174,6 +93,10 @@ button {
   flex-direction: column;
   padding-top: var(--safe-top);
   padding-bottom: calc(var(--tabbar-h) + var(--safe-bottom));
+}
+
+.app.has-live-bar {
+  padding-bottom: calc(var(--tabbar-h) + 64px + var(--safe-bottom));
 }
 
 .topbar {
@@ -185,7 +108,7 @@ button {
   align-items: center;
   justify-content: space-between;
   padding: 14px var(--gutter) 10px;
-  gap: var(--s2);
+  gap: 16px;
 }
 
 .brand {
@@ -196,29 +119,16 @@ button {
   color: var(--text);
 }
 
-.topbar-nav {
-  display: none;
-  align-items: center;
-  gap: 6px;
-}
-
+.topbar-nav { display: none; align-items: center; gap: 6px; }
 .topbar-link {
-  padding: 8px 16px;
+  padding: 8px 18px;
   border-radius: var(--r-pill);
   font-size: 17px;
   font-weight: 500;
   color: var(--text-2);
 }
-
-.topbar-link:hover {
-  background: var(--density);
-  color: var(--text);
-}
-
-.topbar-link.is-active {
-  background: var(--density-2);
-  color: var(--text);
-}
+.topbar-link:hover { background: var(--surface); color: var(--text); }
+.topbar-link.is-active { background: var(--surface-2); color: var(--text); }
 
 .icon-btn {
   width: 42px;
@@ -230,12 +140,7 @@ button {
   color: var(--text-2);
   flex-shrink: 0;
 }
-
-.icon-btn:hover {
-  background: var(--density);
-  color: var(--text);
-}
-
+.icon-btn:hover { background: var(--surface); color: var(--text); }
 .icon-btn svg {
   width: 22px;
   height: 22px;
@@ -246,32 +151,25 @@ button {
   stroke-linejoin: round;
 }
 
-.stage {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-}
+.stage { flex: 1; display: flex; flex-direction: column; width: 100%; }
 
 .view {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: var(--s2) var(--gutter) var(--s3);
+  padding: 8px var(--gutter) 28px;
   animation: viewEnterUp 240ms var(--ease-out) both;
 }
-
 .view.enter-right { animation-name: viewEnterRight; }
 .view.enter-left { animation-name: viewEnterLeft; }
 
 .page-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--s2);
+  gap: 12px;
   flex-wrap: wrap;
 }
-
 .page-title {
   margin: 0;
   font-size: var(--fs-h);
@@ -279,18 +177,9 @@ button {
   line-height: var(--lh-head);
   letter-spacing: -0.025em;
 }
+.page-meta { font-size: var(--fs-caption); color: var(--text-2); }
 
-.page-meta {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.delta-ok { color: var(--ok-text); font-weight: 500; }
-.delta-neutral { color: var(--text-2); }
-
-/* ==========================================================================
-   КНОПКИ (1-Я, 2-Я, 3-Я ИЕРАРХИЯ)
-   ========================================================================== */
+/* Кнопки */
 .btn-primary {
   width: 100%;
   min-height: 56px;
@@ -306,15 +195,13 @@ button {
   gap: 8px;
   white-space: nowrap;
 }
-
 .btn-primary.is-ok { background: var(--ok); }
-.btn-primary.is-muted { background: var(--density-2); color: var(--text-2); }
 
 .btn-secondary {
-  min-height: 46px;
-  padding: 10px 18px;
+  min-height: 48px;
+  padding: 12px 20px;
   border-radius: var(--r-pill);
-  background: var(--density);
+  background: var(--surface);
   color: var(--text);
   font-size: var(--fs-caption);
   font-weight: 500;
@@ -324,8 +211,7 @@ button {
   gap: 8px;
   white-space: nowrap;
 }
-
-.btn-secondary:hover { background: var(--density-2); }
+.btn-secondary:hover { background: var(--surface-2); }
 .btn-secondary.is-bad { background: var(--bad-soft); color: var(--bad-text); }
 
 .btn-text {
@@ -333,591 +219,814 @@ button {
   font-size: var(--fs-caption);
   font-weight: 500;
   color: var(--text-2);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   white-space: nowrap;
 }
-
 .btn-text:hover { color: var(--text); }
 
 /* ==========================================================================
-   ЭКРАН 1: СЕГОДНЯ (ЧИСТЫЙ ТРЕУГОЛЬНИК 1-2-3 + СВАЙПАЕМАЯ КАРТОЧКА)
+   ЭКРАН 1: СЕГОДНЯ (ЖИВОЙ, ЦЕЛЬНЫЙ, С КАРТОЙ ТЕЛА И РИТМОМ НЕДЕЛИ)
    ========================================================================== */
-.home-layout {
+.home-stack {
   flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--s3);
-  min-height: calc(100dvh - var(--tabbar-h) - var(--safe-top) - var(--safe-bottom) - 94px);
+  gap: 18px;
+  min-height: calc(100dvh - var(--tabbar-h) - var(--safe-top) - var(--safe-bottom) - 96px);
 }
 
-.home-center {
-  flex: 1;
-  width: 100%;
-  max-width: 520px;
+.home-top-group {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+}
+
+/* Полоска последних 7 дней (как в Apple Fitness / Gentler Streak) */
+.week-strip {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.day-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 2px;
+}
+
+.day-wd {
+  font-size: 16px;
+  color: var(--text-2);
+  font-weight: 400;
+  text-transform: lowercase;
+}
+
+.day-num {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-pill);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--s4);
-  padding: var(--s2) 0;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+  background: var(--surface);
 }
 
-.hero-stat {
+.day-cell.is-trained .day-num {
+  background: var(--ok);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.day-cell.is-today .day-wd {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.day-cell.is-today:not(.is-trained) .day-num {
+  background: var(--text);
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* Главная визуальная карточка: цифры + живая мини-карта тела */
+.hero-card {
+  width: 100%;
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 22px 22px 20px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+}
+.hero-card:hover { background: var(--surface-2); }
+
+.hero-metrics {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 8px;
+  gap: 12px;
+  min-width: 0;
 }
 
-.hero-kicker {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
+.hero-big-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
 }
 
-.hero-num-btn {
-  padding: 4px 16px;
-  border-radius: var(--r-outer);
-}
-
-.hero-num-btn:hover { background: var(--density); }
-
-.hero-number {
-  display: block;
-  font-size: clamp(82px, 18vw, 136px);
-  font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: -0.045em;
+.hero-big-num {
+  font-size: clamp(54px, 13vw, 76px);
+  font-weight: 600;
+  line-height: 0.94;
+  letter-spacing: -0.04em;
   color: var(--text);
-  animation: numberTick 280ms var(--ease-out) both;
 }
 
-.hero-sub {
+.hero-big-lbl {
   font-size: var(--fs-caption);
   color: var(--text-2);
+}
+
+.hero-mini-stats {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.hero-mini-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.hero-mini-val {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.1;
+}
+
+.hero-mini-lbl {
+  font-size: 16px;
+  color: var(--text-2);
+}
+
+.hero-body-preview {
+  width: 96px;
+  height: 168px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.bm-svg.is-mini {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 /* Свайпаемая карточка похвалы / рекомендации */
 .swipe-zone {
   width: 100%;
   position: relative;
-  min-height: 118px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .tip-card {
   width: 100%;
   padding: 18px 20px;
   border-radius: var(--r-outer);
-  background: var(--density);
+  background: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   text-align: left;
   touch-action: pan-y;
   cursor: grab;
-  animation: cardIn 280ms var(--ease-out) both;
-  transition: transform 280ms var(--ease-out), opacity 240ms var(--ease-out);
+  animation: cardIn 260ms var(--ease-out) both;
+  transition: transform 280ms var(--ease-out), opacity 220ms var(--ease-out);
   will-change: transform, opacity;
 }
 
-.tip-card.is-ok {
-  background: var(--ok-soft);
-}
-
-.tip-card.is-dragging {
-  transition: none;
-  cursor: grabbing;
-}
-
-.tip-card.is-leaving-left {
-  transform: translateX(-115%) rotate(-6deg);
-  opacity: 0;
-}
-
-.tip-card.is-leaving-right {
-  transform: translateX(115%) rotate(6deg);
-  opacity: 0;
-}
+.tip-card.is-ok { background: var(--ok-soft); }
+.tip-card.is-dragging { transition: none; cursor: grabbing; }
+.tip-card.is-leaving-left { transform: translateX(-115%) rotate(-5deg); opacity: 0; }
+.tip-card.is-leaving-right { transform: translateX(115%) rotate(5deg); opacity: 0; }
 
 .tip-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-.tip-label {
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.tip-card.is-ok .tip-label {
-  color: var(--ok-text);
-}
+.tip-label { font-size: var(--fs-caption); font-weight: 500; color: var(--text-2); }
+.tip-card.is-ok .tip-label { color: var(--ok-text); }
 
 .tip-close {
-  width: 32px;
-  height: 32px;
-  margin: -6px -6px -6px 0;
+  width: 30px;
+  height: 30px;
+  margin: -5px -6px -5px 0;
   border-radius: var(--r-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--text-2);
   font-size: 20px;
-  line-height: 1;
 }
+.tip-close:hover { background: rgba(10, 10, 10, 0.06); color: var(--text); }
 
-.tip-close:hover {
-  background: rgba(10, 10, 10, 0.06);
-  color: var(--text);
-}
+.tip-text { font-size: var(--fs-body); line-height: 1.35; color: var(--text); font-weight: 500; }
+.tip-sub { font-size: var(--fs-caption); color: var(--text-2); }
+.tip-card.is-ok .tip-sub { color: var(--ok-text); }
 
-.tip-text {
-  font-size: var(--fs-body);
-  line-height: 1.35;
-  color: var(--text);
-}
-
-.tip-sub {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.tip-card.is-ok .tip-sub {
-  color: var(--ok-text);
-}
-
-.tip-empty {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.home-cta-wrap {
-  width: 100%;
-  max-width: 520px;
-}
-
-/* ==========================================================================
-   ЭКРАН 2: ЗАПИСЬ КАК В ЗАМЕТКАХ (ОДНА УМНАЯ СТРОКА ВВОДА)
-   ========================================================================== */
-.note-logger {
-  flex: 1;
+/* Нижний блок действий (зона большого пальца) */
+.home-actions {
   display: flex;
   flex-direction: column;
+  gap: 10px;
   width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
-  padding-bottom: 168px;
-  gap: var(--s3);
 }
 
-.note-head {
+.repeat-last-btn {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 20px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-caption);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.repeat-last-btn:hover { background: var(--surface-2); }
+.repeat-last-meta { color: var(--text-2); white-space: nowrap; }
+
+/* ==========================================================================
+   АКТИВНАЯ ТРЕНИРОВКА (FULLSCREEN OVERLAY — STRONG / HEVY 1-TAP UX)
+   ========================================================================== */
+.workout-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  transform: translateY(102%);
+  transition: transform 340ms var(--ease-out);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.workout-overlay.is-open {
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.wo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--bg);
+  flex-shrink: 0;
+}
+
+.wo-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wo-timer {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.wo-rest-pill {
+  padding: 6px 12px;
+  border-radius: var(--r-pill);
+  background: var(--ok-soft);
+  color: var(--ok-text);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: checkPop 280ms var(--ease-spring);
+}
+
+.wo-finish-btn {
+  padding: 10px 20px;
+  border-radius: var(--r-pill);
+  background: var(--ok);
+  color: #FFFFFF;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.wo-finish-btn.is-muted {
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.wo-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 18px var(--gutter) calc(40px + var(--safe-bottom));
+}
+
+.wo-inner {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.wo-meta-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
 
-.date-chip {
+.date-pill {
   position: relative;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: var(--fs-h);
-  font-weight: 600;
-  letter-spacing: -0.025em;
-  line-height: 1.05;
-  cursor: pointer;
-}
-
-.date-chip input[type="date"] {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.save-pill {
-  min-height: 44px;
-  padding: 10px 20px;
+  padding: 8px 14px;
   border-radius: var(--r-pill);
-  background: var(--text);
-  color: #FFFFFF;
-  font-size: var(--fs-caption);
+  background: var(--surface);
+  font-size: 16px;
   font-weight: 500;
   white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.date-pill input[type="date"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+
+/* Карточка упражнения в тренировке — чистая поверхность #F5F6F8, 1-тап подход! */
+.ex-card {
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: cardIn 240ms var(--ease-out) both;
 }
 
-.save-pill.is-muted {
-  background: var(--density);
+.ex-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ex-card-title-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.ex-card-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ex-card-name {
+  font-size: var(--fs-sub);
+  font-weight: 600;
+  line-height: 1.15;
+}
+
+.unit-cycle-btn {
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+.unit-cycle-btn:hover { color: var(--text); }
+
+.ex-card-ghost {
+  font-size: 16px;
   color: var(--text-2);
 }
 
-/* Список записанных упражнений — чистый вид заметки */
-.note-list {
-  display: flex;
-  flex-direction: column;
+.ex-pr-pill {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ok-text);
 }
 
-.note-row {
+/* Строка подхода Strong/Hevy: номер · [вес] × [повторы] · (✓) */
+.set-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.set-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 16px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+  border-radius: var(--r-inner);
+  background: var(--bg);
+  transition: background-color 220ms var(--ease-out);
+}
+
+.set-row.is-bw {
+  grid-template-columns: 28px minmax(0, 1fr) 46px;
+}
+
+.set-row.is-done {
+  background: var(--ok-soft);
+}
+
+.set-num-btn {
+  width: 28px;
+  height: 36px;
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.set-row.is-done .set-num-btn { color: var(--ok-text); font-weight: 600; }
+
+.set-x {
+  text-align: center;
+  color: var(--text-3);
+  font-size: 16px;
+}
+
+.set-field {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--surface);
+  min-width: 0;
+}
+
+.set-row.is-done .set-field {
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.set-input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+  outline: none;
+  -moz-appearance: textfield;
+}
+.set-input::-webkit-inner-spin-button,
+.set-input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.set-input::placeholder { color: var(--text-3); font-weight: 400; }
+
+.set-unit-suffix {
+  font-size: 16px;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.check-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  color: var(--text-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 600;
+  transition: background-color 180ms, color 180ms, transform 120ms;
+}
+
+.set-row.is-done .check-circle {
+  background: var(--ok);
+  color: #FFFFFF;
+  animation: checkPop 300ms var(--ease-spring);
+}
+
+.add-set-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: var(--r-inner);
+  background: var(--bg);
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 500;
+}
+.add-set-btn:hover { color: var(--text); }
+
+/* Пустой экран активной тренировки */
+.wo-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.template-card {
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--r-outer);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.template-card:hover { background: var(--surface-2); }
+.template-title { font-size: var(--fs-body); font-weight: 600; color: var(--text); }
+.template-sub { font-size: 16px; color: var(--text-2); }
+
+/* Свёрнутая живая полоска активной тренировки */
+.live-bar {
+  position: fixed;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--tabbar-h) + var(--safe-bottom) + 10px);
+  max-width: 640px;
+  margin: 0 auto;
+  z-index: 55;
+  height: 52px;
+  padding: 0 20px;
+  border-radius: var(--r-pill);
+  background: var(--text);
+  color: #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--hairline);
-  animation: lineAppear 220ms var(--ease-out) both;
+  animation: cardIn 260ms var(--ease-spring) both;
 }
 
-.note-row:last-child { border-bottom: 0; }
+.live-bar[hidden] { display: none; }
 
-.note-row.is-editing {
-  background: var(--density);
-  margin: 0 -14px;
-  padding: 16px 14px;
-  border-radius: var(--r-inner);
-  border-bottom-color: transparent;
+.live-bar-left { display: flex; align-items: center; gap: 10px; }
+.live-dot { width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--ok); }
+.live-bar-title { font-size: 16px; font-weight: 600; }
+.live-bar-meta { font-size: 16px; opacity: 0.72; }
+.live-bar-chevron { font-size: 18px; }
+
+/* ==========================================================================
+   ЭКРАН 2: ИСТОРИЯ (КАЛЕНДАРЬ АКТИВНОСТИ + КАРТОЧКИ ТРЕНИРОВОК)
+   ========================================================================== */
+.history-stack {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.note-row-main {
-  flex: 1;
-  min-width: 0;
+/* 12-недельная сетка ритма (как в GitHub / Apple Fitness) */
+.activity-card {
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.activity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.activity-grid {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 6px;
+}
+
+.act-dot {
+  aspect-ratio: 1;
+  border-radius: 5px;
+  background: var(--surface-2);
+}
+
+.act-dot.is-1 { background: #9CE1AE; }
+.act-dot.is-2 { background: var(--ok); }
+.act-dot.is-pr { background: var(--text); }
+
+.seg-switch {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--surface);
+  padding: 4px;
+  border-radius: var(--r-pill);
+}
+.seg-btn {
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-2);
+}
+.seg-btn.is-active { background: var(--bg); color: var(--text); }
+
+.month-group { display: flex; flex-direction: column; gap: 10px; }
+.month-title { font-size: 16px; font-weight: 600; color: var(--text-2); padding-left: 4px; }
+
+.workout-card {
+  width: 100%;
   text-align: left;
+  padding: 16px 18px;
+  border-radius: var(--r-outer);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.workout-card:hover { background: var(--surface-2); }
+
+.wc-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.wc-date-row { display: flex; align-items: baseline; gap: 10px; }
+.wc-date { font-size: var(--fs-body); font-weight: 600; color: var(--text); }
+.wc-pr { font-size: 16px; font-weight: 600; color: var(--ok-text); }
+.wc-meta { font-size: 16px; color: var(--text-2); white-space: nowrap; }
+
+.wc-lines {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.note-row-name {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  color: var(--text);
+.wc-line {
   display: flex;
   align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
 }
+.wc-ex-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wc-ex-val { color: var(--text-2); white-space: nowrap; flex-shrink: 0; }
 
-.note-row-sets {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.note-row-actions {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-}
-
-.repeat-set-btn {
-  min-width: 44px;
-  height: 38px;
-  padding: 0 12px;
-  border-radius: var(--r-pill);
-  background: var(--density);
-  color: var(--text);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.repeat-set-btn:hover { background: var(--density-2); }
-
-.note-empty {
-  padding: var(--s3) 0;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.note-empty-title {
-  font-size: var(--fs-body);
-  color: var(--text-2);
-  line-height: 1.45;
-}
-
-.note-examples {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.example-line {
-  padding: 10px 14px;
-  border-radius: var(--r-inner);
-  background: var(--density);
-  font-size: var(--fs-caption);
-  color: var(--text);
-  text-align: left;
-}
-
-.example-line:hover { background: var(--density-2); }
-
-/* Нижняя панель ввода (как в Calthy good-17: чипсы упражнений + одна строка ввода) */
-.input-dock {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: calc(var(--tabbar-h) + var(--safe-bottom));
-  background: var(--bg);
-  border-top: 1px solid var(--hairline);
-  padding: 10px var(--gutter) 12px;
-  z-index: 45;
-}
-
-.input-dock-inner {
-  max-width: 720px;
+/* ==========================================================================
+   ЭКРАН 3: ПРОГРЕСС (ИНТЕРАКТИВНАЯ КАРТА ТЕЛА + ГРАФИКИ APPLE HEALTH)
+   ========================================================================== */
+.progress-stack {
+  width: 100%;
+  max-width: 820px;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 20px;
 }
 
-.quick-chips {
-  display: flex;
+/* Анатомическая сцена (Спереди + Сзади рядом!) */
+.body-stage {
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 20px 14px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin: 0 calc(var(--gutter) * -1);
-  padding: 0 var(--gutter);
-}
-
-.quick-chips::-webkit-scrollbar { display: none; }
-
-.quick-chip {
-  flex: 0 0 auto;
-  padding: 8px 14px;
-  border-radius: var(--r-pill);
-  background: var(--density);
-  font-size: var(--fs-caption);
-  color: var(--text);
-  white-space: nowrap;
-}
-
-.quick-chip:hover { background: var(--density-2); }
-
-.parse-preview {
-  min-height: 22px;
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  display: flex;
   align-items: center;
-  gap: 8px;
+  justify-items: center;
 }
 
-.parse-preview.is-pr { color: var(--ok-text); font-weight: 500; }
-
-.input-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  background: var(--density);
-  border-radius: var(--r-pill);
-  padding: 6px 6px 6px 18px;
-  transition: background-color var(--t-fast);
-}
-
-.input-bar:focus-within {
-  background: var(--density-2);
-}
-
-.note-input {
-  flex: 1;
-  min-width: 0;
-  border: 0;
-  background: transparent;
-  font-size: 18px;
-  color: var(--text);
-  outline: none;
-  padding: 8px 0;
-}
-
-.note-input::placeholder { color: var(--text-3); }
-
-.send-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: var(--r-pill);
-  background: var(--text);
-  color: #FFFFFF;
-  font-size: 20px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.send-btn.is-muted {
-  background: var(--density-2);
-  color: var(--text-3);
-}
-
-/* ==========================================================================
-   ЭКРАН 3: ИСТОРИЯ
-   ========================================================================== */
-.history-screen {
+.body-col {
+  width: 100%;
+  max-width: 195px;
   display: flex;
   flex-direction: column;
-  gap: var(--s3);
-  width: 100%;
-  max-width: 820px;
+  align-items: center;
+  gap: 6px;
 }
 
-.history-controls {
+.body-side-lbl {
+  font-size: 16px;
+  color: var(--text-2);
+}
+
+.bm-svg {
+  width: 100%;
+  height: auto;
+  max-height: 290px;
+  display: block;
+}
+
+.bm-region {
+  cursor: pointer;
+  transition: fill 220ms var(--ease-out), opacity 200ms var(--ease-out);
+}
+.bm-region:hover { opacity: 0.85 !important; }
+
+/* Карточка выбранной мышцы под телом */
+.muscle-detail-card {
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 18px 20px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 14px;
   flex-wrap: wrap;
 }
 
+.md-info { display: flex; flex-direction: column; gap: 4px; }
+.md-title { font-size: var(--fs-sub); font-weight: 600; display: flex; align-items: baseline; gap: 10px; }
+.md-sets { font-size: 16px; font-weight: 500; color: var(--ok-text); }
+.md-sub { font-size: 16px; color: var(--text-2); }
+
+.muscle-chips-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m-chip {
+  padding: 9px 15px;
+  border-radius: var(--r-pill);
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.m-chip:hover { background: var(--surface-2); }
+.m-chip.is-selected { background: var(--text); color: #FFFFFF; }
+.m-chip.is-muted { opacity: 0.45; }
+
+.m-chip-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+.m-chip-dot.is-ok { background: var(--ok); }
+.m-chip-dot.is-mid { background: #7AD692; }
+
+/* Графики упражнений */
 .filter-strip {
   display: flex;
-  align-items: center;
   gap: 8px;
   overflow-x: auto;
   scrollbar-width: none;
   margin: 0 calc(var(--gutter) * -1);
   padding: 0 var(--gutter) 4px;
 }
-
 .filter-strip::-webkit-scrollbar { display: none; }
 
 .filter-pill {
   flex: 0 0 auto;
   padding: 9px 16px;
   border-radius: var(--r-pill);
-  background: var(--density);
-  font-size: var(--fs-caption);
+  background: var(--surface);
+  font-size: 16px;
   font-weight: 500;
   color: var(--text-2);
   white-space: nowrap;
 }
-
-.filter-pill:hover { background: var(--density-2); color: var(--text); }
+.filter-pill:hover { background: var(--surface-2); color: var(--text); }
 .filter-pill.is-active { background: var(--text); color: #FFFFFF; }
 
-.month-group {
+.chart-card {
+  background: var(--surface);
+  border-radius: var(--r-outer);
+  padding: 20px;
   display: flex;
   flex-direction: column;
+  gap: 14px;
 }
 
-.month-group + .month-group { margin-top: var(--s3); }
-
-.month-title {
-  font-size: var(--fs-caption);
-  font-weight: 600;
-  color: var(--text-2);
-  padding-bottom: 8px;
-}
-
-.workout-row {
-  text-align: left;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 16px;
-  padding: 15px 14px;
-  margin: 0 -14px;
-  width: calc(100% + 28px);
-  border-radius: var(--r-inner);
-  align-items: center;
-}
-
-.workout-row:hover { background: var(--density); }
-
-.workout-row-top {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.workout-date {
-  font-size: var(--fs-body);
-  font-weight: 600;
-  color: var(--text);
-}
-
-.workout-pr-tag {
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--ok-text);
-}
-
-.workout-summary {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-  line-height: 1.4;
-  grid-column: 1;
-}
-
-.workout-arrow {
-  grid-column: 2;
-  grid-row: 1 / span 2;
-  font-size: 20px;
-  color: var(--text-3);
-  transition: transform var(--t-fast) var(--ease-out), color var(--t-fast);
-}
-
-.workout-row:hover .workout-arrow {
-  transform: translateX(4px);
-  color: var(--text);
-}
-
-/* ==========================================================================
-   ЭКРАН 4: ПРОГРЕСС (2 ПРОСТЫХ РАЗДЕЛА: УПРАЖНЕНИЯ И МЫШЦЫ)
-   ========================================================================== */
-.progress-screen {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-  width: 100%;
-  max-width: 920px;
-}
-
-.seg-switch {
-  display: inline-flex;
-  gap: 4px;
-  background: var(--density);
-  padding: 4px;
-  border-radius: var(--r-pill);
-}
-
-.seg-btn {
-  padding: 8px 18px;
-  border-radius: var(--r-pill);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--text-2);
-}
-
-.seg-btn.is-active {
-  background: var(--bg);
-  color: var(--text);
-}
-
-/* Фиксированная высота шапки графика — выбор точки НИКОГДА не дёргает экран! */
+/* Фиксированная высота шапки — 0 px смещения при выборе точек! */
 .chart-readout {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-height: 82px;
+  min-height: 76px;
   justify-content: center;
 }
 
@@ -929,191 +1038,55 @@ button {
 }
 
 .chart-big-val {
-  font-size: clamp(36px, 8vw, 56px);
+  font-size: clamp(34px, 8vw, 52px);
   font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: var(--text);
   white-space: nowrap;
 }
 
 .chart-date-label {
-  font-size: var(--fs-caption);
+  font-size: 16px;
   color: var(--text-2);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.chart-wrap {
-  width: 100%;
-  padding: 4px 0;
-}
+.chart-svg { width: 100%; height: auto; display: block; }
+.chart-line-path { stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: drawLine 620ms var(--ease-out) forwards; }
 
-.chart-svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
-.chart-line-path {
-  stroke-dasharray: 2400;
-  stroke-dashoffset: 2400;
-  animation: drawLine 620ms var(--ease-out) forwards;
-}
-
-@keyframes drawLine {
-  to { stroke-dashoffset: 0; }
-}
-
-.unit-row {
-  display: inline-flex;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-
+.unit-row { display: inline-flex; gap: 6px; flex-wrap: wrap; }
 .unit-pill {
   padding: 7px 14px;
   border-radius: var(--r-pill);
-  background: var(--density);
-  font-size: var(--fs-caption);
+  background: var(--bg);
+  font-size: 16px;
   color: var(--text-2);
   font-weight: 500;
 }
+.unit-pill.is-active { background: var(--text); color: #FFFFFF; }
+.unit-pill.on-white { background: var(--surface); }
+.unit-pill.on-white.is-active { background: var(--text); color: #FFFFFF; }
 
-.unit-pill.is-active {
-  background: var(--text);
-  color: #FFFFFF;
-}
-
-.session-table {
-  display: flex;
-  flex-direction: column;
-}
-
+.session-table { display: flex; flex-direction: column; }
 .session-tr {
   display: grid;
-  grid-template-columns: 96px 1fr auto;
+  grid-template-columns: 92px 1fr auto;
   gap: 12px;
-  padding: 12px 0;
+  padding: 13px 0;
   align-items: baseline;
   border-bottom: 1px solid var(--hairline);
 }
-
 .session-tr:last-child { border-bottom: 0; }
-
-.session-date { font-size: var(--fs-caption); color: var(--text-2); }
+.session-date { font-size: 16px; color: var(--text-2); }
 .session-sets { font-size: var(--fs-body); font-weight: 500; }
-.session-delta { font-size: var(--fs-caption); font-weight: 500; text-align: right; white-space: nowrap; }
-
-/* Мышцы — спокойный список с кнопкой «скрыть» */
-.summary-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  padding: 4px 0 8px;
-}
-
-.summary-pair {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-}
-
-.summary-val {
-  font-size: 28px;
-  font-weight: 600;
-  letter-spacing: -0.025em;
-}
-
-.summary-lbl {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.muscle-list {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.muscle-row {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: opacity var(--t-fast);
-}
-
-.muscle-row.is-muted {
-  opacity: 0.42;
-}
-
-.muscle-row-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.muscle-row-left {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.muscle-row-name {
-  font-size: var(--fs-body);
-  font-weight: 600;
-}
-
-.muscle-row-sets {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-}
-
-.muscle-row-right {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.muscle-row-days {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-  white-space: nowrap;
-}
-
-.muscle-mute-btn {
-  font-size: var(--fs-caption);
-  color: var(--text-2);
-  padding: 4px 10px;
-  border-radius: var(--r-pill);
-  background: var(--density);
-}
-
-.muscle-mute-btn:hover { background: var(--density-2); color: var(--text); }
-
-.muscle-bar-track {
-  width: 100%;
-  height: 7px;
-  border-radius: var(--r-pill);
-  background: var(--density-2);
-  overflow: hidden;
-}
-
-.muscle-bar-fill {
-  height: 100%;
-  border-radius: var(--r-pill);
-  background: var(--text);
-  transform-origin: left center;
-  animation: barGrowX 500ms var(--ease-out) both;
-}
-
-.muscle-bar-fill.is-ok { background: var(--ok); }
-.muscle-bar-fill.is-low { background: var(--text-3); }
+.session-delta { font-size: 16px; font-weight: 500; text-align: right; white-space: nowrap; }
+.delta-ok { color: var(--ok-text); }
+.delta-neutral { color: var(--text-2); }
 
 /* ==========================================================================
-   НИЖНИЙ ТАБ-БАР
+   НИЖНИЙ ТАБ-БАР (3 ИКОНКИ ОДНОГО СТИЛЯ)
    ========================================================================== */
 .tabbar {
   position: fixed;
@@ -1126,7 +1099,7 @@ button {
   border-top: 1px solid var(--hairline);
   z-index: 60;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   align-items: center;
 }
 
@@ -1134,17 +1107,16 @@ button {
   position: absolute;
   top: 0;
   left: 0;
-  width: 25%;
+  width: 33.3333%;
   height: 2.5px;
   display: flex;
   justify-content: center;
   pointer-events: none;
   transition: transform 300ms var(--ease-spring);
 }
-
 .tab-indicator::after {
   content: "";
-  width: 28px;
+  width: 30px;
   height: 100%;
   border-radius: var(--r-pill);
   background: var(--text);
@@ -1156,12 +1128,10 @@ button {
   align-items: center;
   justify-content: center;
   color: var(--text-3);
-  position: relative;
 }
-
 .tab-btn svg {
-  width: 25px;
-  height: 25px;
+  width: 24px;
+  height: 24px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.9;
@@ -1169,29 +1139,19 @@ button {
   stroke-linejoin: round;
   transition: transform 220ms var(--ease-spring), color 180ms;
 }
-
 .tab-btn.is-active { color: var(--text); }
 .tab-btn.is-active svg { transform: scale(1.1); stroke-width: 2.2; }
-
-.tab-dot {
-  position: absolute;
-  top: 14px;
-  right: calc(50% - 17px);
-  width: 7px;
-  height: 7px;
-  border-radius: var(--r-pill);
-  background: var(--ok);
-}
 
 @media (min-width: 820px) {
   .topbar-nav { display: flex; }
   .tabbar { display: none; }
   .app { padding-bottom: 0; }
-  .input-dock { bottom: 0; }
+  .app.has-live-bar { padding-bottom: 76px; }
+  .live-bar { bottom: 18px; }
 }
 
 /* ==========================================================================
-   BOTTOM SHEET & ТОСТ
+   BOTTOM SHEET, ПОЛЯ, ПОИСК, ТОСТ
    ========================================================================== */
 .sheet-backdrop {
   position: fixed;
@@ -1202,7 +1162,6 @@ button {
   pointer-events: none;
   transition: opacity 220ms var(--ease-out);
 }
-
 .sheet-backdrop.is-open { opacity: 1; pointer-events: auto; }
 
 .sheet {
@@ -1216,12 +1175,11 @@ button {
   max-height: 86dvh;
   display: flex;
   flex-direction: column;
-  padding-bottom: calc(var(--s3) + var(--safe-bottom));
+  padding-bottom: calc(20px + var(--safe-bottom));
   transform: translateY(102%);
   transition: transform 320ms var(--ease-out);
   will-change: transform;
 }
-
 .sheet.is-open { transform: translateY(0); }
 .sheet.is-dragging { transition: none; }
 
@@ -1238,66 +1196,59 @@ button {
   .sheet.is-open { transform: translate(-50%, 0); }
 }
 
-.sheet-handle-zone {
-  padding: 12px 0 8px;
-  display: flex;
-  justify-content: center;
-  cursor: grab;
-  touch-action: none;
-}
-
-.sheet-handle {
-  width: 38px;
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: var(--density-3);
-}
+.sheet-handle-zone { padding: 12px 0 8px; display: flex; justify-content: center; cursor: grab; touch-action: none; }
+.sheet-handle { width: 38px; height: 4px; border-radius: var(--r-pill); background: var(--surface-3); }
 
 .sheet-head {
-  padding: 4px var(--s3) var(--s2);
+  padding: 4px 20px 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-shrink: 0;
 }
-
-.sheet-title {
-  margin: 0;
-  font-size: var(--fs-sub);
-  font-weight: 600;
-  flex: 1;
-  min-width: 0;
-}
-
+.sheet-title { margin: 0; font-size: var(--fs-sub); font-weight: 600; flex: 1; min-width: 0; }
 .sheet-body {
   overflow-y: auto;
-  padding: 0 var(--s3) var(--s2);
+  padding: 0 20px 8px;
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
+  gap: 14px;
   -webkit-overflow-scrolling: touch;
 }
 
 .field {
-  background: var(--density);
+  background: var(--surface);
   border-radius: var(--r-inner);
   padding: 12px 16px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
-
-.field-label { font-size: var(--fs-caption); color: var(--text-2); }
-
-.field-input {
+.field-label { font-size: 16px; color: var(--text-2); }
+.field-input, .field-textarea {
   width: 100%;
   border: 0;
   background: transparent;
   font-size: var(--fs-body);
   color: var(--text);
   outline: none;
+  resize: vertical;
 }
+
+.picker-item {
+  width: 100%;
+  text-align: left;
+  padding: 14px 14px;
+  border-radius: var(--r-inner);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.picker-item:hover { background: var(--surface); }
+.picker-name { font-size: var(--fs-body); font-weight: 500; }
+.picker-meta { font-size: 16px; color: var(--text-2); white-space: nowrap; }
 
 .detail-line {
   display: flex;
@@ -1307,23 +1258,15 @@ button {
   padding: 12px 0;
   border-bottom: 1px solid var(--hairline);
 }
-
 .detail-line:last-child { border-bottom: 0; }
 .detail-name { font-size: var(--fs-body); font-weight: 500; }
-.detail-sets { font-size: var(--fs-caption); color: var(--text-2); text-align: right; }
+.detail-sets { font-size: 16px; color: var(--text-2); text-align: right; }
 
-.settings-group {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--hairline);
-}
-
+.settings-group { display: flex; flex-direction: column; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--hairline); }
 .settings-group:last-child { border-bottom: 0; }
-.settings-label { font-size: var(--fs-caption); font-weight: 600; color: var(--text-2); }
+.settings-label { font-size: 16px; font-weight: 600; color: var(--text-2); }
 .settings-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.settings-hint { font-size: var(--fs-caption); color: var(--text-2); line-height: 1.45; }
+.settings-hint { font-size: 16px; color: var(--text-2); line-height: 1.45; }
 
 .toast {
   position: fixed;
@@ -1335,7 +1278,7 @@ button {
   color: #FFFFFF;
   padding: 11px 18px;
   border-radius: var(--r-pill);
-  font-size: var(--fs-caption);
+  font-size: 16px;
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -1345,42 +1288,10 @@ button {
   opacity: 0;
   pointer-events: none;
 }
-
 .toast.is-ok { background: var(--ok); }
 .toast.is-show { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
+.toast-action { color: #FFFFFF; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
-.toast-action {
-  color: #FFFFFF;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-/* Спокойный экран итогов */
-.celebrate {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--s3);
-  padding: var(--s2) 0;
-}
-
-.celebrate-num {
-  font-size: clamp(64px, 16vw, 96px);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.04em;
-  color: var(--ok);
-}
-
-.celebrate-pr {
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: var(--r-inner);
-  background: var(--ok-soft);
-  color: var(--ok-text);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  text-align: left;
-}
+.celebrate { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 16px; padding: 8px 0; }
+.celebrate-num { font-size: clamp(64px, 16vw, 96px); font-weight: 600; line-height: 0.95; letter-spacing: -0.04em; color: var(--ok); }
+.celebrate-pr { width: 100%; padding: 14px 16px; border-radius: var(--r-inner); background: var(--ok-soft); color: var(--ok-text); font-size: 16px; font-weight: 500; text-align: left; }

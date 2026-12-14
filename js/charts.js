@@ -1,4 +1,4 @@
-// Лаконичный интерактивный SVG-график со стабильным выбором точки (без скачков и сбросов)
+// Графики в стиле Apple Health / Swift Charts: плавная кривая + мягкая заливка + стабильный выбор точки
 import { formatDateShort } from './analytics.js';
 import { formatWeight } from './catalog.js';
 
@@ -10,11 +10,11 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
   }
 
   const W = 680;
-  const H = 220;
+  const H = 236;
   const padL = 16;
   const padR = 16;
-  const padT = 24;
-  const padB = 38;
+  const padT = 26;
+  const padB = 40;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
 
@@ -22,7 +22,7 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
   const rawMin = Math.min(...vals);
   const rawMax = Math.max(...vals);
   const span = rawMax - rawMin || Math.max(1, rawMax * 0.25);
-  const minV = Math.max(0, rawMin - span * 0.18);
+  const minV = Math.max(0, rawMin - span * 0.22);
   const maxV = rawMax + span * 0.16;
 
   const coords = points.map((p, i) => {
@@ -33,9 +33,9 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
     return { ...p, x, y, i };
   });
 
-  // Цвет линии спокойный: рост — зелёный, иначе чёрный (без агрессивного красного)
-  const isUp = vals.length > 1 && vals[vals.length - 1] > vals[0];
+  const isUp = vals.length > 1 && vals[vals.length - 1] >= vals[0];
   const strokeColor = isUp ? '#2BB24C' : '#0A0A0A';
+  const fillTint = isUp ? 'rgba(43, 178, 76, 0.08)' : 'rgba(10, 10, 10, 0.05)';
 
   let pathD = '';
   coords.forEach((c, idx) => {
@@ -47,6 +47,11 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
       pathD += ` C ${cx} ${prev.y.toFixed(1)}, ${cx} ${c.y.toFixed(1)}, ${c.x.toFixed(1)} ${c.y.toFixed(1)}`;
     }
   });
+
+  const baseY = H - padB;
+  const areaD = coords.length > 1
+    ? `${pathD} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} L ${coords[0].x.toFixed(1)} ${baseY} Z`
+    : '';
 
   let peakIdx = 0;
   coords.forEach((c, i) => { if (c.value >= coords[peakIdx].value) peakIdx = i; });
@@ -61,7 +66,7 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
   svg.setAttribute('class', 'chart-svg');
   svg.style.touchAction = 'none';
 
-  // Невидимая область захвата касаний по всей площади графика
+  // Область захвата касаний
   const hitArea = document.createElementNS(svgNS, 'rect');
   hitArea.setAttribute('x', '0');
   hitArea.setAttribute('y', '0');
@@ -70,71 +75,83 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
   hitArea.setAttribute('fill', 'transparent');
   svg.appendChild(hitArea);
 
-  // Спокойная нижняя ось
-  const baseLine = document.createElementNS(svgNS, 'line');
-  baseLine.setAttribute('x1', String(padL));
-  baseLine.setAttribute('x2', String(W - padR));
-  baseLine.setAttribute('y1', String(H - padB));
-  baseLine.setAttribute('y2', String(H - padB));
-  baseLine.setAttribute('stroke', 'rgba(10,10,10,0.08)');
-  baseLine.setAttribute('stroke-width', '1');
-  svg.appendChild(baseLine);
+  // Мягкая горизонтальная линия середины и низа (максимально деликатно)
+  const midY = (padT + baseY) / 2;
+  [midY, baseY].forEach((yPos) => {
+    const ln = document.createElementNS(svgNS, 'line');
+    ln.setAttribute('x1', String(padL));
+    ln.setAttribute('x2', String(W - padR));
+    ln.setAttribute('y1', yPos.toFixed(1));
+    ln.setAttribute('y2', yPos.toFixed(1));
+    ln.setAttribute('stroke', 'rgba(10,10,10,0.06)');
+    ln.setAttribute('stroke-width', '1');
+    svg.appendChild(ln);
+  });
 
-  // Вертикальный визир выбранной точки
+  // Мягкая плоская подложка под кривой (делает график объёмно-читаемым без градиентов!)
+  if (areaD) {
+    const area = document.createElementNS(svgNS, 'path');
+    area.setAttribute('d', areaD);
+    area.setAttribute('fill', fillTint);
+    area.style.pointerEvents = 'none';
+    svg.appendChild(area);
+  }
+
+  // Вертикальная линия выбранной точки
   const crosshair = document.createElementNS(svgNS, 'line');
   crosshair.setAttribute('y1', String(padT - 8));
-  crosshair.setAttribute('y2', String(H - padB));
+  crosshair.setAttribute('y2', String(baseY));
   crosshair.setAttribute('stroke', 'rgba(10,10,10,0.16)');
   crosshair.setAttribute('stroke-width', '1.5');
   crosshair.setAttribute('stroke-dasharray', '4 4');
+  crosshair.style.pointerEvents = 'none';
   svg.appendChild(crosshair);
 
-  // Линия прогресса
+  // Кривая
   if (coords.length > 1) {
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', pathD);
     path.setAttribute('fill', 'none');
     path.setAttribute('stroke', strokeColor);
-    path.setAttribute('stroke-width', '2.8');
+    path.setAttribute('stroke-width', '3.2');
     path.setAttribute('stroke-linecap', 'round');
     path.setAttribute('stroke-linejoin', 'round');
     path.setAttribute('class', 'chart-line-path');
+    path.style.pointerEvents = 'none';
     svg.appendChild(path);
   }
 
-  // Точки данных
+  // Небольшие точки данных
   coords.forEach((c, i) => {
     const dot = document.createElementNS(svgNS, 'circle');
     dot.setAttribute('cx', c.x.toFixed(1));
     dot.setAttribute('cy', c.y.toFixed(1));
-    dot.setAttribute('r', i === peakIdx ? '4.5' : '3.5');
+    dot.setAttribute('r', i === peakIdx ? '4.8' : '3.4');
     dot.setAttribute('fill', i === peakIdx ? '#2BB24C' : strokeColor);
     dot.style.pointerEvents = 'none';
     svg.appendChild(dot);
   });
 
-  // Кольцо и маркер активной выбранной точки (перемещается мгновенно, без багов геометрии!)
+  // Выделение активной точки
   const activeRing = document.createElementNS(svgNS, 'circle');
-  activeRing.setAttribute('r', '11');
-  activeRing.setAttribute('fill', 'rgba(43, 178, 76, 0.18)');
+  activeRing.setAttribute('r', '13');
   activeRing.style.pointerEvents = 'none';
   svg.appendChild(activeRing);
 
   const activeDot = document.createElementNS(svgNS, 'circle');
-  activeDot.setAttribute('r', '5.5');
-  activeDot.setAttribute('fill', '#0A0A0A');
+  activeDot.setAttribute('r', '6');
   activeDot.setAttribute('stroke', '#FFFFFF');
-  activeDot.setAttribute('stroke-width', '2');
+  activeDot.setAttribute('stroke-width', '2.5');
   activeDot.style.pointerEvents = 'none';
   svg.appendChild(activeDot);
 
-  // Подписи дат по оси X
+  // Даты по оси X
   xLabelsIdx.forEach((idx, pos) => {
     const c = coords[idx];
     const txt = document.createElementNS(svgNS, 'text');
     txt.setAttribute('x', c.x.toFixed(1));
     txt.setAttribute('y', String(H - 8));
-    txt.setAttribute('fill', '#6B6F76');
+    txt.setAttribute('fill', '#71767E');
     txt.setAttribute('font-size', '22');
     txt.setAttribute('font-family', 'Geologica, system-ui, sans-serif');
     txt.setAttribute('text-anchor', pos === 0 ? 'start' : pos === xLabelsIdx.length - 1 ? 'end' : 'middle');
@@ -156,14 +173,13 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
     crosshair.setAttribute('x2', c.x.toFixed(1));
     activeRing.setAttribute('cx', c.x.toFixed(1));
     activeRing.setAttribute('cy', c.y.toFixed(1));
-    activeRing.setAttribute('fill', isPeak ? 'rgba(43, 178, 76, 0.22)' : 'rgba(10, 10, 10, 0.1)');
+    activeRing.setAttribute('fill', isPeak ? 'rgba(43, 178, 76, 0.22)' : 'rgba(10, 10, 10, 0.11)');
     activeDot.setAttribute('cx', c.x.toFixed(1));
     activeDot.setAttribute('cy', c.y.toFixed(1));
     activeDot.setAttribute('fill', isPeak ? '#2BB24C' : '#0A0A0A');
     if (notify && onSelect) onSelect(c);
   }
 
-  // Начально выделяем последнюю точку
   selectIndex(selectedIdx, false);
 
   function nearestIndex(clientX) {
@@ -182,8 +198,7 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
   svg.addEventListener('pointerdown', (e) => {
     isDragging = true;
     try { svg.setPointerCapture(e.pointerId); } catch {}
-    const idx = nearestIndex(e.clientX);
-    selectIndex(idx, true);
+    selectIndex(nearestIndex(e.clientX), true);
   });
 
   svg.addEventListener('pointermove', (e) => {
@@ -196,7 +211,6 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
     if (!isDragging) return;
     isDragging = false;
     try { svg.releasePointerCapture(e.pointerId); } catch {}
-    // Выбранная точка остаётся аккуратно зафиксированной!
   };
   svg.addEventListener('pointerup', endDrag);
   svg.addEventListener('pointercancel', endDrag);
