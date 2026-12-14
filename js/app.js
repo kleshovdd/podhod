@@ -492,6 +492,7 @@ function minimizeWorkoutOverlay() {
   overlay.classList.remove('is-open');
   overlay.setAttribute('aria-hidden', 'true');
   updateChrome();
+  if (state.tab === 'home') renderCurrentView();
 }
 
 $('#woMinimizeBtn').addEventListener('click', minimizeWorkoutOverlay);

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'podhod-v5';
+const CACHE_NAME = 'podhod-v6';
 const ASSETS = [
   './',
   './index.html',
