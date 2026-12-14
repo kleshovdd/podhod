@@ -1,0 +1,70 @@
+/* Дизайн-токены по методу лаконичности Андрея Лова */
+:root {
+  /* Типографика — один гротеск Geologica, минимум 16px, основной 18–22px */
+  --font: "Geologica", -apple-system, BlinkMacSystemFont, "SF Pro Display", system-ui, sans-serif;
+
+  --fs-caption: 16px;
+  --fs-body: clamp(18px, 0.5vw + 16px, 20px);
+  --fs-sub: clamp(22px, 1vw + 18px, 28px);
+  --fs-h: clamp(32px, 2.2vw + 22px, 48px);
+  --fs-giant: clamp(72px, 14vw, 128px);
+
+  --lh-body: 1.35;
+  --lh-head: 1.02;
+
+  /* Треугольник лаконичности: белый фон, чёрный текст, холодные нейтрали, цвет = состояние */
+  --bg: #FFFFFF;
+  --text: #0A0A0A;
+  --text-2: #6B6F76;
+  --text-3: #9BA0A8;
+  --density: rgba(10, 10, 10, 0.035);
+  --density-2: rgba(10, 10, 10, 0.075);
+  --density-3: rgba(10, 10, 10, 0.12);
+  --hairline: rgba(10, 10, 10, 0.07);
+
+  /* Семантический цвет состояний */
+  --ok: #2BB24C;
+  --ok-text: #1A7F37;
+  --ok-soft: #E9F8EE;
+  --ok-soft-2: #D4F3DD;
+
+  --bad: #E5254B;
+  --bad-text: #C41A3B;
+  --bad-soft: #FCEAED;
+  --bad-soft-2: #F8D5DC;
+
+  /* Прогрессия отступов (кратно 8) */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 40px;
+  --s5: 64px;
+
+  /* Единая система скруглений (внешний > внутреннего) */
+  --r-outer: 24px;
+  --r-inner: 16px;
+  --r-pill: 999px;
+
+  /* Безопасные зоны iOS PWA */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-h: 68px;
+  --gutter: clamp(18px, 4.5vw, 48px);
+
+  /* Пружинные кривые анимаций */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.46, 0.64, 1);
+  --ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-tap: 120ms;
+  --t-fast: 180ms;
+  --t-med: 280ms;
+  --t-slow: 420ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

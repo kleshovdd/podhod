@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0A0A0A"/>
+  <!-- Лаконичный знак: геометрическая штанга-монограмма из примитивов (метод Лова) -->
+  <rect x="96" y="180" width="44" height="152" rx="10" fill="#FFFFFF"/>
+  <rect x="154" y="148" width="44" height="216" rx="10" fill="#FFFFFF"/>
+  <rect x="198" y="236" width="116" height="40" fill="#FFFFFF"/>
+  <rect x="314" y="148" width="44" height="216" rx="10" fill="#FFFFFF"/>
+  <rect x="372" y="180" width="44" height="152" rx="10" fill="#2BB24C"/>
+</svg>

@@ -1,0 +1,423 @@
+// Исходная история тренировок из заметки «Тренировка 4.09.25.md» (37 тренировок)
+// Каждая запись сохраняет точные даты, упражнения, единицы (кг / бл / свой вес) и подходы.
+
+const s = (weight, reps) => ({ weight, reps, done: true });
+const bw = (...repsList) => repsList.map(r => ({ weight: null, reps: r, done: true }));
+const same = (weight, ...repsList) => repsList.map(r => ({ weight, reps: r, done: true }));
+
+export const SEED_WORKOUTS = [
+  {
+    id: 'w-2025-09-04',
+    date: '2025-09-04',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8, 7) },
+      { name: 'Жим сидя', unit: 'bl', sets: [s(null, 10), s(null, 10)] },
+      { name: 'Приседания', unit: 'kg', sets: same(40, 10) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(60, 8, 6) },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 8) },
+    ],
+  },
+  {
+    id: 'w-2025-09-06',
+    date: '2025-09-06',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8, 6, 6) },
+      { name: 'Подтягивания на бицепс', unit: 'bw', sets: bw(9, 7, 5) },
+    ],
+  },
+  {
+    id: 'w-2025-09-07',
+    date: '2025-09-07',
+    note: '',
+    exercises: [
+      { name: 'Отжимания', unit: 'bw', sets: bw(20, 16, 12, 20) },
+    ],
+  },
+  {
+    id: 'w-2025-09-08',
+    date: '2025-09-08',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', note: 'на спину', sets: bw(8, 6, 4) },
+      { name: 'Отжимания', unit: 'bw', sets: bw(24, 18) },
+    ],
+  },
+  {
+    id: 'w-2025-09-09',
+    date: '2025-09-09',
+    note: '',
+    exercises: [
+      { name: 'Приседания', unit: 'kg', sets: same(40, 8, 8) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(4, 12, 12) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(60, 8, 8) },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 9) },
+    ],
+  },
+  {
+    id: 'w-2025-09-13',
+    date: '2025-09-13',
+    note: '',
+    exercises: [
+      { name: 'Приседания', unit: 'kg', sets: same(40, 8, 10) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(4, 12, 10, 6) },
+      { name: 'Гиперэкстензия', unit: 'bw', sets: bw(12, 12) },
+      { name: 'Жим гантелей лёжа', unit: 'kg', sets: same(20, 12, 10) },
+      { name: 'Подтягивания на бицепс', unit: 'bw', sets: bw(10, 7) },
+      { name: 'Пресс', unit: 'bw', sets: bw(12, 11) },
+    ],
+  },
+  {
+    id: 'w-2025-09-16',
+    date: '2025-09-16',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8, 6) },
+      { name: 'Приседания', unit: 'kg', sets: same(40, 10, 10) },
+      { name: 'Подтягивания на бицепс', unit: 'bw', sets: bw(8, 6) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(60, 9, 8) },
+    ],
+  },
+  {
+    id: 'w-2025-09-18',
+    date: '2025-09-18',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8, 8) },
+      { name: 'Подтягивания на бицепс', unit: 'bw', sets: bw(6, 6) },
+      { name: 'Отжимания', unit: 'bw', sets: bw(30, 20, 25) },
+    ],
+  },
+  {
+    id: 'w-2025-09-20',
+    date: '2025-09-20',
+    note: '',
+    exercises: [
+      { name: 'Тяга на спину', unit: 'bl', sets: same(4.5, 10, 10) },
+      { name: 'Гиперэкстензия', unit: 'bw', sets: bw(12, 15) },
+      { name: 'Приседания', unit: 'kg', sets: same(40, 8, 8) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(50, 12, 12) },
+      { name: 'Бицепс', unit: 'kg', sets: same(15, 10, 8) },
+    ],
+  },
+  {
+    id: 'w-2025-09-23',
+    date: '2025-09-23',
+    note: '',
+    exercises: [
+      { name: 'Жим гантелей лёжа', unit: 'kg', sets: same(22, 10, 10) },
+      { name: 'Жим сидя', unit: 'bl', note: 'гриф', sets: same(5, 8, 8) },
+      { name: 'Гиперэкстензия', unit: 'kg', sets: [s(5, 12), s(10, 12)] },
+      { name: 'Жим сидя обр. хват', unit: 'bl', note: 'гриф', sets: same(5.5, 12, 12) },
+      { name: 'Приседания', unit: 'kg', sets: same(40, 12, 10) },
+    ],
+  },
+  {
+    id: 'w-2025-09-27',
+    date: '2025-09-27',
+    note: '',
+    exercises: [
+      { name: 'Жим сидя', unit: 'bl', sets: same(5, 10, 10) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', sets: [s(5, 14), s(5.5, 12)] },
+      { name: 'Гиперэкстензия', unit: 'kg', sets: same(10, 12, 12) },
+      { name: 'Жим гантелей лёжа', unit: 'kg', sets: same(22, 12, 10) },
+      { name: 'Приседания', unit: 'kg', sets: [s(40, 10), s(50, 10)] },
+    ],
+  },
+  {
+    id: 'w-2025-10-01',
+    date: '2025-10-01',
+    note: '',
+    exercises: [
+      { name: 'Жим сидя', unit: 'bl', sets: [s(5, 10), s(6, 6)] },
+      { name: 'Жим сидя обр. хват', unit: 'bl', sets: [s(5.5, 12), s(6, 12), s(6, 10)] },
+      { name: 'Гиперэкстензия', unit: 'kg', sets: same(15, 12, 12) },
+      { name: 'Жим гантелей на наклоне', unit: 'kg', sets: same(22, 10, 10) },
+      { name: 'Приседания', unit: 'kg', sets: same(50, 10, 10) },
+    ],
+  },
+  {
+    id: 'w-2025-10-04',
+    date: '2025-10-04',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8) },
+      { name: 'Приседания', unit: 'kg', sets: same(60, 6, 6) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(4.5, 12, 12) },
+      { name: 'Гиперэкстензия', unit: 'kg', sets: same(15, 12, 12) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', sets: [s(5.5, 12), s(6, 12)] },
+      { name: 'Жим гантелей лёжа', unit: 'kg', sets: same(22, 12, 12) },
+    ],
+  },
+  {
+    id: 'w-2025-11-07',
+    date: '2025-11-07',
+    note: '',
+    exercises: [
+      { name: 'Тяга на спину', unit: 'kg', sets: same(25, 10, 10, 10, 10) },
+      { name: 'Жим лёжа', unit: 'kg', sets: [s(50, 12), s(60, 8), s(60, 8)] },
+      { name: 'Бицепс', unit: 'kg', sets: [s(20, 10), s(25, 12), s(25, 12), s(25, 12)] },
+      { name: 'Жим ногами лёжа', unit: 'kg', sets: [s(25, 10), s(25, 12), s(35, 12)] },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 12, 8) },
+    ],
+  },
+  {
+    id: 'w-2025-11-10',
+    date: '2025-11-10',
+    note: '',
+    exercises: [
+      { name: 'Жим сидя', unit: 'bl', sets: same(5, 12, 12, 12) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', sets: same(6, 12, 12, 12) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(60, 10, 10, 10) },
+      { name: 'Приседания', unit: 'kg', sets: same(60, 8, 10, 12) },
+    ],
+  },
+  {
+    id: 'w-2025-11-12',
+    date: '2025-11-12',
+    note: '',
+    exercises: [
+      { name: 'Приседания', unit: 'kg', sets: same(40, 10, 12, 12) },
+      { name: 'Жим сидя', unit: 'bl', sets: [s(5, 12), s(5.5, 8), s(5.5, 12)] },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(60, 8, 10, 10) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', sets: [s(6, 12), s(7, 12), s(7, 12)] },
+    ],
+  },
+  {
+    id: 'w-2025-11-23',
+    date: '2025-11-23',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10, 10, 7) },
+      { name: 'Брусья', unit: 'bw', sets: bw(15, 12, 12) },
+      { name: 'Австралийские подтягивания обр.', unit: 'bw', sets: bw(12, 12, 14) },
+      { name: 'Перебор хвата', unit: 'bw', sets: bw(8, 8, 10) },
+    ],
+  },
+  {
+    id: 'w-2025-11-30',
+    date: '2025-11-30',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(12, 9, 8) },
+      { name: 'Брусья', unit: 'bw', sets: bw(12, 12, 12) },
+      { name: 'Австралийские подтягивания обр.', unit: 'bw', sets: bw(15, 15, 15) },
+      { name: 'Негативные подтягивания', unit: 'bw', sets: bw(12, 10, 10) },
+      { name: 'Перебор хвата', unit: 'bw', sets: bw(10, 12) },
+    ],
+  },
+  {
+    id: 'w-2025-12-07',
+    date: '2025-12-07',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(12, 8, 8) },
+      { name: 'Бицепс', unit: 'bw', sets: bw(11, 12, 8) },
+      { name: 'Брусья', unit: 'bw', sets: bw(12, 12, 12) },
+    ],
+  },
+  {
+    id: 'w-2025-12-12',
+    date: '2025-12-12',
+    note: 'челлендж 100 + 100 (суммарно)',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: [{ weight: null, reps: 100, done: true, totalOnly: true }] },
+      { name: 'Приседания', unit: 'bw', sets: [{ weight: null, reps: 100, done: true, totalOnly: true }] },
+    ],
+  },
+  {
+    id: 'w-2025-12-14',
+    date: '2025-12-14',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10, 10, 10) },
+      { name: 'Приседания', unit: 'bw', sets: [{ weight: null, reps: 100, done: true, totalOnly: true }] },
+      { name: 'Брусья', unit: 'bw', sets: bw(15, 15, 15) },
+      { name: 'Бицепс', unit: 'bw', sets: bw(17, 17, 17) },
+      { name: 'Негативные подтягивания', unit: 'bw', sets: bw(10, 10, 7) },
+    ],
+  },
+  {
+    id: 'w-2025-12-21',
+    date: '2025-12-21',
+    note: '',
+    exercises: [
+      { name: 'Приседания', unit: 'bw', sets: bw(20) },
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10) },
+    ],
+  },
+  {
+    id: 'w-2026-03-04',
+    date: '2026-03-04',
+    note: '',
+    exercises: [
+      { name: 'Приседания', unit: 'kg', sets: same(40, 10, 10) },
+      { name: 'Подтягивания', unit: 'bw', sets: bw(12, 9) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', note: 'обр. тяга сидя', sets: same(5, 8, 10) },
+      { name: 'Гиперэкстензия', unit: 'kg', sets: same(5, 12, 12) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(50, 8, 8) },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 9) },
+    ],
+  },
+  {
+    id: 'w-2026-03-11',
+    date: '2026-03-11',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10, 10) },
+      { name: 'Приседания', unit: 'kg', sets: same(50, 10) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(5, 8, 8) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', sets: [s(5, 12), s(5.5, 12)] },
+      { name: 'Гиперэкстензия', unit: 'kg', sets: same(5, 12, 12) },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 8) },
+    ],
+  },
+  {
+    id: 'w-2026-04-15',
+    date: '2026-04-15',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10, 8, 7) },
+      { name: 'Приседания', unit: 'bw', sets: bw(20, 20) },
+      { name: 'Брусья', unit: 'bw', sets: bw(10, 12, 10) },
+    ],
+  },
+  {
+    id: 'w-2026-04-17',
+    date: '2026-04-17',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10, 10) },
+      { name: 'Приседания на одной', unit: 'bw', sets: bw(10, 10) },
+      { name: 'Брусья', unit: 'bw', sets: bw(10) },
+      { name: 'Бицепс', unit: 'bw', note: 'в заметке без повторений', sets: [] },
+    ],
+  },
+  {
+    id: 'w-2026-05-04',
+    date: '2026-05-04',
+    note: '',
+    exercises: [
+      { name: 'Брусья', unit: 'bw', sets: bw(10, 10, 10) },
+      { name: 'Приседания на одной', unit: 'bw', sets: bw(10, 10) },
+      { name: 'Бицепс', unit: 'bw', sets: bw(17, 15, 12) },
+      { name: 'Подтягивания на бицепс', unit: 'bw', note: 'обратные подтягивания', sets: bw(6, 6) },
+    ],
+  },
+  {
+    id: 'w-2026-06-01',
+    date: '2026-06-01',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(12, 10, 8) },
+      { name: 'Брусья', unit: 'bw', sets: bw(12, 12, 12) },
+      { name: 'Обратные отжимания', unit: 'bw', sets: bw(10, 12, 10) },
+    ],
+  },
+  {
+    id: 'w-2026-06-07',
+    date: '2026-06-07',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(10, 8, 9) },
+      { name: 'Брусья', unit: 'bw', sets: bw(12, 12, 14) },
+      { name: 'Бицепс', unit: 'bw', sets: bw(12, 10, 12) },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 10) },
+    ],
+  },
+  {
+    id: 'w-2026-06-20',
+    date: '2026-06-20',
+    note: '',
+    exercises: [
+      { name: 'Бицепс', unit: 'bw', sets: bw(13, 13, 16) },
+      { name: 'Приседания на одной', unit: 'bw', sets: bw(12, 12, 10) },
+      { name: 'Брусья', unit: 'bw', sets: bw(10, 12, 14) },
+    ],
+  },
+  {
+    id: 'w-2026-06-27',
+    date: '2026-06-27',
+    note: 'дата в заметке не указана (между 20.06 и 09.07)',
+    exercises: [
+      { name: 'Брусья', unit: 'bw', sets: bw(19, 13, 12) },
+      { name: 'Бицепс', unit: 'bw', sets: bw(23, 15, 15) },
+      { name: 'Перебор хвата', unit: 'bw', note: 'смена хвата', sets: bw(11) },
+      { name: 'Приседания на одной', unit: 'bw', sets: bw(10) },
+    ],
+  },
+  {
+    id: 'w-2026-07-09',
+    date: '2026-07-09',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8, 8, 8) },
+      { name: 'Брусья', unit: 'bw', sets: bw(12, 12, 12) },
+      { name: 'Подтягивания к руке', unit: 'bw', sets: bw(6) },
+      { name: 'Подтягивания прямыми', unit: 'bw', sets: bw(6) },
+      { name: 'Бицепс', unit: 'bw', sets: bw(8, 8, 8) },
+      { name: 'Пресс', unit: 'bw', sets: bw(10, 10) },
+    ],
+  },
+  {
+    id: 'w-2026-10-02',
+    date: '2026-10-02',
+    note: '',
+    exercises: [
+      { name: 'Подтягивания', unit: 'bw', sets: bw(8, 8, 7, 8) },
+      { name: 'Приседания', unit: 'bw', sets: bw(12, 12, 8) },
+      { name: 'Брусья', unit: 'bw', sets: bw(12, 12) },
+    ],
+  },
+  {
+    id: 'w-2026-10-05',
+    date: '2026-10-05',
+    note: '',
+    exercises: [
+      { name: 'Приседания', unit: 'kg', sets: same(50, 8, 5, 5, 5) },
+      { name: 'Разгибание ног лёжа', unit: 'kg', sets: same(25, 10, 8, 5, 6) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(60, 6, 8) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(5, 8, 5) },
+      { name: 'Бицепс', unit: 'kg', sets: same(25, 8, 8) },
+      { name: 'Разгибание гантели из-за головы', unit: 'kg', sets: same(17, 8, 8) },
+      { name: 'Жим гантелей над головой', unit: 'kg', sets: same(13, 8, 8) },
+    ],
+  },
+  {
+    id: 'w-2026-10-07',
+    date: '2026-10-07',
+    note: '',
+    exercises: [
+      { name: 'Жим ногами сидя', unit: 'kg', sets: same(15, 9, 5, 5, 5) },
+      { name: 'Жим гантелей лёжа', unit: 'kg', sets: same(20, 8, 8) },
+      { name: 'Бицепс', unit: 'kg', sets: same(25, 10, 9) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(5, 8, 7) },
+      { name: 'Разгибание гантели из-за головы', unit: 'kg', sets: same(17, 8, 8) },
+    ],
+  },
+  {
+    id: 'w-2026-12-08',
+    date: '2026-12-08',
+    note: '',
+    exercises: [
+      { name: 'Жим ногами сидя', unit: 'kg', sets: same(10, 8, 8, 9, 10) },
+      { name: 'Жим лёжа', unit: 'kg', sets: same(17, 8, 8, 8) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(4, 8, 8, 8, 8) },
+      { name: 'Жим сидя обр. хват', unit: 'bl', note: 'на бицепс', sets: same(5, 8, 8, 8, 8) },
+      { name: 'Гиперэкстензия', unit: 'bw', sets: bw(10, 10, 10, 10) },
+    ],
+  },
+  {
+    id: 'w-2026-12-10',
+    date: '2026-12-10',
+    note: '',
+    exercises: [
+      { name: 'Жим ногами сидя', unit: 'kg', sets: same(20, 8, 8, 8, 10) },
+      { name: 'Жим сидя', unit: 'bl', sets: same(4, 8, 8, 8) },
+      { name: 'Брусья', unit: 'bw', sets: bw(10, 10, 10, 10) },
+      { name: 'Бицепс', unit: 'kg', sets: same(22.5, 7, 7, 7) },
+      { name: 'Трицепс', unit: 'kg', sets: same(17, 8, 8) },
+    ],
+  },
+];

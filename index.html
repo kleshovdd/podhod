@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ПОДХОД — Дневник тренировок</title>
+  <meta name="description" content="Лаконичный дневник тренировок, прогресса и баланса мышц">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="ПОДХОД">
+
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="./styles/tokens.css">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <!-- Загрузочный экран -->
+  <div id="splash" class="splash" aria-hidden="true">
+    <div class="splash-mark">
+      <span class="splash-bar b1"></span>
+      <span class="splash-bar b2"></span>
+      <span class="splash-bar b3"></span>
+      <span class="splash-bar b4"></span>
+      <span class="splash-bar b5"></span>
+    </div>
+    <div class="splash-word"><span>ПОДХОД</span></div>
+  </div>
+
+  <!-- Полоска таймера отдыха -->
+  <div id="restBar" class="rest-bar" aria-hidden="true">
+    <div id="restBarFill" class="rest-bar-fill" style="transform: scaleX(0)"></div>
+  </div>
+
+  <!-- Тост-уведомление -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- Основной каркас -->
+  <div class="app">
+    <header class="topbar">
+      <button class="brand pressable" id="brandBtn" type="button" aria-label="На главную">
+        <span class="brand-dot" id="brandDot"></span>
+        <span>ПОДХОД</span>
+      </button>
+
+      <nav class="topbar-nav" aria-label="Навигация">
+        <button class="topbar-link pressable" data-nav="home" type="button">сегодня</button>
+        <button class="topbar-link pressable" data-nav="log" type="button">тренировка</button>
+        <button class="topbar-link pressable" data-nav="history" type="button">история</button>
+        <button class="topbar-link pressable" data-nav="progress" type="button">прогресс</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button class="icon-btn pressable pressable-sm" id="settingsBtn" type="button" aria-label="Данные и синхронизация">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+            <circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="stage" class="stage"></main>
+  </div>
+
+  <!-- Нижний таб-бар (4 иконки одного стиля, без дублирующих подписей — метод Лова) -->
+  <nav class="tabbar" id="tabbar" aria-label="Разделы">
+    <div class="tab-indicator" id="tabIndicator"></div>
+
+    <button class="tab-btn pressable pressable-sm" data-nav="home" type="button" aria-label="Сегодня">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="8"/>
+        <circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>
+      </svg>
+    </button>
+
+    <button class="tab-btn pressable pressable-sm" data-nav="log" type="button" aria-label="Записать тренировку">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/>
+        <line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+      <span class="tab-dot" id="activeLogDot" hidden></span>
+    </button>
+
+    <button class="tab-btn pressable pressable-sm" data-nav="history" type="button" aria-label="История">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <line x1="5" y1="7" x2="19" y2="7"/>
+        <line x1="5" y1="12" x2="15" y2="12"/>
+        <line x1="5" y1="17" x2="19" y2="17"/>
+      </svg>
+    </button>
+
+    <button class="tab-btn pressable pressable-sm" data-nav="progress" type="button" aria-label="Прогресс и мышцы">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <polyline points="4 16 9.5 10.5 13.5 14 20 7.5"/>
+        <polyline points="15 7.5 20 7.5 20 12.5"/>
+      </svg>
+    </button>
+  </nav>
+
+  <!-- Выдвижная панель (Bottom Sheet) -->
+  <div id="sheetBackdrop" class="sheet-backdrop"></div>
+  <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="sheet-handle-zone" id="sheetHandle">
+      <span class="sheet-handle"></span>
+    </div>
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheetTitle"></h2>
+      <button class="icon-btn pressable pressable-sm" id="sheetCloseBtn" type="button" aria-label="Закрыть">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"/>
+          <line x1="18" y1="6" x2="6" y2="18"/>
+        </svg>
+      </button>
+    </div>
+    <div class="sheet-body" id="sheetBody"></div>
+  </section>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
