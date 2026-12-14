@@ -396,70 +396,77 @@ export function getMonthlyRhythm(workouts) {
 }
 
 // ==========================================================================
-// Генератор живых инсайтов + мотивационных фраз для главного экрана
+// Генератор спокойных карточек для Главной (похвала + лёгкие рекомендации,
+// любую карточку можно смахнуть и скрыть)
 // ==========================================================================
-export function buildHomeInsights(analysis, muscleBalance) {
-  const insights = [];
+export function buildHomeInsights(analysis, muscleBalance, prefs = { dismissedCards: [], mutedMuscles: [] }) {
+  const dismissed = new Set(prefs.dismissedCards || []);
+  const muted = new Set(prefs.mutedMuscles || []);
+  const cards = [];
   const today = todayISO();
   const lastW = analysis.sorted[analysis.sorted.length - 1];
   const daysAgo = lastW ? Math.max(0, daysBetween(lastW.date, today)) : null;
 
-  // 1. Самый свежий рекорд из истории (конкретная дата + цифра + мотивация)
+  // 1. Свежий личный рекорд (живая короткая похвала, без повторов слов)
   if (analysis.prTimeline.length > 0) {
     const pr = analysis.prTimeline[0];
-    const phrase = MOTIVATIONAL_PHRASES.pr[analysis.totals.workouts % MOTIVATIONAL_PHRASES.pr.length];
-    insights.push({
+    const shortReason = pr.reason.replace(/ к (максимуму|рекорду)$/, '');
+    cards.push({
+      id: `pr:${pr.workoutId}:${pr.exercise}`,
       tone: 'ok',
-      tag: `рекорд · тренировка #${pr.workoutNum}`,
-      text: `${formatDateLong(pr.date)} — ${pr.exercise}: ${pr.valueLabel} (${pr.reason}).`,
-      motive: phrase,
+      label: formatDateLong(pr.date),
+      text: `${pr.exercise} — ${pr.valueLabel}. Новый рекорд (${shortReason}).`,
+      sub: 'Хороший прогресс.',
     });
   }
 
-  // 2. Главный пробел по группам мышц (по прямой нагрузке!)
+  // 2. Мягкие индивидуальные рекомендации по группам мышц (каждую можно скрыть отдельно!)
   const lagging = muscleBalance
-    .filter(m => m.status === 'bad')
+    .filter(m => m.status === 'bad' && !muted.has(m.id))
     .sort((a, b) => b.daysSincePrimary - a.daysSincePrimary);
 
-  if (lagging.length > 0) {
-    const top = lagging.slice(0, 2);
-    const parts = top.map(m =>
-      m.daysSincePrimary >= 900
-        ? `${m.name} — ни разу`
-        : `${m.name} — ${m.daysSincePrimary} ${plural(m.daysSincePrimary, 'день', 'дня', 'дней')}`
-    );
-    const phrase = MOTIVATIONAL_PHRASES.gap[lagging.length % MOTIVATIONAL_PHRASES.gap.length];
-    insights.push({
-      tone: 'bad',
-      tag: 'не хватает нагрузки',
-      text: `Без прямой работы: ${parts.join(' · ')}.`,
-      motive: phrase,
+  for (const m of lagging) {
+    const daysText = m.daysSincePrimary >= 900
+      ? 'ещё не попадали в запись'
+      : `не было в записях ${m.daysSincePrimary} ${plural(m.daysSincePrimary, 'день', 'дня', 'дней')}`;
+    cards.push({
+      id: `muscle:${m.id}`,
+      muscleId: m.id,
+      tone: 'neutral',
+      label: 'на заметку',
+      text: `${m.name} — ${daysText}.`,
+      sub: 'Если сейчас не в фокусе — просто смахни.',
     });
   }
 
-  // 3. Второй недавний рекорд или прогресс за всё время
+  // 3. Предыдущий заметный рекорд
   if (analysis.prTimeline.length > 1) {
     const pr2 = analysis.prTimeline[1];
-    const phrase = MOTIVATIONAL_PHRASES.steady[pr2.workoutNum % MOTIVATIONAL_PHRASES.steady.length];
-    insights.push({
+    cards.push({
+      id: `pr:${pr2.workoutId}:${pr2.exercise}`,
       tone: 'ok',
-      tag: `личный максимум · #${pr2.workoutNum}`,
-      text: `${formatDateLong(pr2.date)} — ${pr2.exercise}: ${pr2.valueLabel} (${pr2.reason}).`,
-      motive: phrase,
+      label: formatDateLong(pr2.date),
+      text: `${pr2.exercise} — ${pr2.valueLabel} (${pr2.reason}).`,
+      sub: `Тренировка #${pr2.workoutNum}.`,
     });
   }
 
-  // 4. Пауза / ритм
-  if (daysAgo !== null && daysAgo >= 4) {
-    insights.push({
+  // 4. Спокойный статус ритма
+  if (daysAgo !== null) {
+    const thisMonthPrefix = today.slice(0, 7);
+    const monthCount = analysis.sorted.filter(w => w.date.startsWith(thisMonthPrefix)).length;
+    cards.push({
+      id: `rhythm:${lastW.id}`,
       tone: 'neutral',
-      tag: `прошло ${daysAgo} ${plural(daysAgo, 'день', 'дня', 'дней')}`,
-      text: `Последняя тренировка была ${formatDateLong(lastW.date)} — тело уже восстановилось.`,
-      motive: MOTIVATIONAL_PHRASES.comeback[daysAgo % MOTIVATIONAL_PHRASES.comeback.length],
+      label: 'ритм',
+      text: monthCount > 0
+        ? `В этом месяце уже ${monthCount} ${plural(monthCount, 'тренировка', 'тренировки', 'тренировок')}, последняя — ${formatDaysAgo(daysAgo)}.`
+        : `Последняя тренировка была ${formatDateLong(lastW.date)}.`,
+      sub: daysAgo >= 3 ? 'Мышцы уже восстановились.' : 'Отличный темп.',
     });
   }
 
-  return insights;
+  return cards.filter(c => !dismissed.has(c.id));
 }
 
 // Проверка в реальном времени во время тренировки: бьёт ли подход текущий рекорд?

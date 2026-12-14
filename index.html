@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>ПОДХОД — Дневник тренировок</title>
-  <meta name="description" content="Лаконичный дневник тренировок, прогресса и баланса мышц">
+  <title>ПОДХОД</title>
+  <meta name="description" content="Простой и лаконичный дневник тренировок">
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
@@ -35,44 +35,37 @@
     <div class="splash-word"><span>ПОДХОД</span></div>
   </div>
 
-  <!-- Полоска таймера отдыха -->
-  <div id="restBar" class="rest-bar" aria-hidden="true">
-    <div id="restBarFill" class="rest-bar-fill" style="transform: scaleX(0)"></div>
+  <!-- Тост-уведомление с опциональной кнопкой отмены -->
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" class="toast-action" type="button" hidden></button>
   </div>
-
-  <!-- Тост-уведомление -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <!-- Основной каркас -->
   <div class="app">
     <header class="topbar">
-      <button class="brand pressable" id="brandBtn" type="button" aria-label="На главную">
-        <span class="brand-dot" id="brandDot"></span>
-        <span>ПОДХОД</span>
-      </button>
+      <button class="brand pressable" id="brandBtn" type="button" aria-label="На главную">ПОДХОД</button>
 
       <nav class="topbar-nav" aria-label="Навигация">
         <button class="topbar-link pressable" data-nav="home" type="button">сегодня</button>
-        <button class="topbar-link pressable" data-nav="log" type="button">тренировка</button>
+        <button class="topbar-link pressable" data-nav="log" type="button">запись</button>
         <button class="topbar-link pressable" data-nav="history" type="button">история</button>
         <button class="topbar-link pressable" data-nav="progress" type="button">прогресс</button>
       </nav>
 
-      <div class="topbar-right">
-        <button class="icon-btn pressable pressable-sm" id="settingsBtn" type="button" aria-label="Данные и синхронизация">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/>
-            <circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>
-            <circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>
-          </svg>
-        </button>
-      </div>
+      <button class="icon-btn pressable pressable-sm" id="settingsBtn" type="button" aria-label="Настройки и данные">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="5" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+          <circle cx="19" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
     </header>
 
     <main id="stage" class="stage"></main>
   </div>
 
-  <!-- Нижний таб-бар (4 иконки одного стиля, без дублирующих подписей — метод Лова) -->
+  <!-- Нижний таб-бар (4 иконки одного стиля, без подписей-дублей) -->
   <nav class="tabbar" id="tabbar" aria-label="Разделы">
     <div class="tab-indicator" id="tabIndicator"></div>
 
@@ -99,7 +92,7 @@
       </svg>
     </button>
 
-    <button class="tab-btn pressable pressable-sm" data-nav="progress" type="button" aria-label="Прогресс и мышцы">
+    <button class="tab-btn pressable pressable-sm" data-nav="progress" type="button" aria-label="Прогресс">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <polyline points="4 16 9.5 10.5 13.5 14 20 7.5"/>
         <polyline points="15 7.5 20 7.5 20 12.5"/>
@@ -107,7 +100,7 @@
     </button>
   </nav>
 
-  <!-- Выдвижная панель (Bottom Sheet) -->
+  <!-- Выдвижная панель -->
   <div id="sheetBackdrop" class="sheet-backdrop"></div>
   <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="sheet-handle-zone" id="sheetHandle">

@@ -1,29 +1,29 @@
-// Лаконичные интерактивные SVG-графики (без тяжёлых библиотек, с плавным touch-scrubbing)
+// Лаконичный интерактивный SVG-график со стабильным выбором точки (без скачков и сбросов)
 import { formatDateShort } from './analytics.js';
 import { formatWeight } from './catalog.js';
 
 export function renderLineChart(container, points, { unit = 'kg', metric = 'weight', onSelect } = {}) {
   container.innerHTML = '';
   if (!points || points.length === 0) {
-    container.innerHTML = '<div class="page-meta">Недостаточно данных для графика</div>';
+    container.innerHTML = '<div class="page-meta">Пока нет данных для графика</div>';
     return;
   }
 
   const W = 680;
   const H = 220;
-  const padL = 12;
-  const padR = 12;
+  const padL = 16;
+  const padR = 16;
   const padT = 24;
-  const padB = 34;
+  const padB = 38;
   const innerW = W - padL - padR;
   const innerH = H - padT - padB;
 
   const vals = points.map(p => p.value);
   const rawMin = Math.min(...vals);
   const rawMax = Math.max(...vals);
-  const span = rawMax - rawMin || Math.max(1, rawMax * 0.2);
-  const minV = Math.max(0, rawMin - span * 0.16);
-  const maxV = rawMax + span * 0.14;
+  const span = rawMax - rawMin || Math.max(1, rawMax * 0.25);
+  const minV = Math.max(0, rawMin - span * 0.18);
+  const maxV = rawMax + span * 0.16;
 
   const coords = points.map((p, i) => {
     const x = points.length === 1
@@ -33,15 +33,10 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
     return { ...p, x, y, i };
   });
 
-  // Определяем цвет тренда (рост -> зелёный, стабильно -> чёрный, спад -> красный)
-  const firstVal = vals[0];
-  const lastVal = vals[vals.length - 1];
-  const trendClass = vals.length > 1
-    ? (lastVal > firstVal ? 'is-ok' : lastVal < firstVal ? 'is-bad' : '')
-    : '';
-  const strokeColor = trendClass === 'is-ok' ? '#2BB24C' : trendClass === 'is-bad' ? '#E5254B' : '#0A0A0A';
+  // Цвет линии спокойный: рост — зелёный, иначе чёрный (без агрессивного красного)
+  const isUp = vals.length > 1 && vals[vals.length - 1] > vals[0];
+  const strokeColor = isUp ? '#2BB24C' : '#0A0A0A';
 
-  // Плавная кубическая линия (Catmull-Rom -> Bezier, но без перехлёста по Y)
   let pathD = '';
   coords.forEach((c, idx) => {
     if (idx === 0) {
@@ -53,11 +48,9 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
     }
   });
 
-  // Индекс пикового значения (максимума)
   let peakIdx = 0;
   coords.forEach((c, i) => { if (c.value >= coords[peakIdx].value) peakIdx = i; });
 
-  // Подписи по оси X: максимум 3 (первая, середина, последняя — правило 1-2-3 без шума)
   const xLabelsIdx = coords.length <= 2
     ? coords.map((_, i) => i)
     : [0, Math.floor((coords.length - 1) / 2), coords.length - 1];
@@ -66,167 +59,147 @@ export function renderLineChart(container, points, { unit = 'kg', metric = 'weig
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.setAttribute('class', 'chart-svg');
+  svg.style.touchAction = 'none';
 
-  // Минималистичная базовая линия внизу
+  // Невидимая область захвата касаний по всей площади графика
+  const hitArea = document.createElementNS(svgNS, 'rect');
+  hitArea.setAttribute('x', '0');
+  hitArea.setAttribute('y', '0');
+  hitArea.setAttribute('width', String(W));
+  hitArea.setAttribute('height', String(H));
+  hitArea.setAttribute('fill', 'transparent');
+  svg.appendChild(hitArea);
+
+  // Спокойная нижняя ось
   const baseLine = document.createElementNS(svgNS, 'line');
-  baseLine.setAttribute('x1', padL);
-  baseLine.setAttribute('x2', W - padR);
-  baseLine.setAttribute('y1', H - padB);
-  baseLine.setAttribute('y2', H - padB);
+  baseLine.setAttribute('x1', String(padL));
+  baseLine.setAttribute('x2', String(W - padR));
+  baseLine.setAttribute('y1', String(H - padB));
+  baseLine.setAttribute('y2', String(H - padB));
   baseLine.setAttribute('stroke', 'rgba(10,10,10,0.08)');
   baseLine.setAttribute('stroke-width', '1');
   svg.appendChild(baseLine);
 
-  // Вертикальная линия-визир для интерактивного скраббинга
+  // Вертикальный визир выбранной точки
   const crosshair = document.createElementNS(svgNS, 'line');
-  crosshair.setAttribute('y1', padT - 6);
-  crosshair.setAttribute('y2', H - padB);
+  crosshair.setAttribute('y1', String(padT - 8));
+  crosshair.setAttribute('y2', String(H - padB));
   crosshair.setAttribute('stroke', 'rgba(10,10,10,0.16)');
   crosshair.setAttribute('stroke-width', '1.5');
   crosshair.setAttribute('stroke-dasharray', '4 4');
-  crosshair.style.opacity = '0';
   svg.appendChild(crosshair);
 
-  // Главная кривая
+  // Линия прогресса
   if (coords.length > 1) {
     const path = document.createElementNS(svgNS, 'path');
     path.setAttribute('d', pathD);
-    path.setAttribute('class', `chart-line-path ${trendClass}`);
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', strokeColor);
+    path.setAttribute('stroke-width', '2.8');
+    path.setAttribute('stroke-linecap', 'round');
+    path.setAttribute('stroke-linejoin', 'round');
+    path.setAttribute('class', 'chart-line-path');
     svg.appendChild(path);
   }
 
   // Точки данных
-  const dotEls = coords.map((c, i) => {
-    const circle = document.createElementNS(svgNS, 'circle');
-    circle.setAttribute('cx', c.x.toFixed(1));
-    circle.setAttribute('cy', c.y.toFixed(1));
-    circle.setAttribute('r', i === peakIdx || i === coords.length - 1 ? '5.5' : '3.5');
-    circle.setAttribute('fill', i === peakIdx ? '#2BB24C' : strokeColor);
-    circle.setAttribute('class', 'chart-dot');
-    svg.appendChild(circle);
-    return circle;
+  coords.forEach((c, i) => {
+    const dot = document.createElementNS(svgNS, 'circle');
+    dot.setAttribute('cx', c.x.toFixed(1));
+    dot.setAttribute('cy', c.y.toFixed(1));
+    dot.setAttribute('r', i === peakIdx ? '4.5' : '3.5');
+    dot.setAttribute('fill', i === peakIdx ? '#2BB24C' : strokeColor);
+    dot.style.pointerEvents = 'none';
+    svg.appendChild(dot);
   });
 
-  // Подписи дат по оси X (крупный читаемый шрифт на мобилке и десктопе)
+  // Кольцо и маркер активной выбранной точки (перемещается мгновенно, без багов геометрии!)
+  const activeRing = document.createElementNS(svgNS, 'circle');
+  activeRing.setAttribute('r', '11');
+  activeRing.setAttribute('fill', 'rgba(43, 178, 76, 0.18)');
+  activeRing.style.pointerEvents = 'none';
+  svg.appendChild(activeRing);
+
+  const activeDot = document.createElementNS(svgNS, 'circle');
+  activeDot.setAttribute('r', '5.5');
+  activeDot.setAttribute('fill', '#0A0A0A');
+  activeDot.setAttribute('stroke', '#FFFFFF');
+  activeDot.setAttribute('stroke-width', '2');
+  activeDot.style.pointerEvents = 'none';
+  svg.appendChild(activeDot);
+
+  // Подписи дат по оси X
   xLabelsIdx.forEach((idx, pos) => {
     const c = coords[idx];
     const txt = document.createElementNS(svgNS, 'text');
     txt.setAttribute('x', c.x.toFixed(1));
-    txt.setAttribute('y', H - 6);
+    txt.setAttribute('y', String(H - 8));
     txt.setAttribute('fill', '#6B6F76');
-    txt.setAttribute('font-size', '24');
+    txt.setAttribute('font-size', '22');
     txt.setAttribute('font-family', 'Geologica, system-ui, sans-serif');
     txt.setAttribute('text-anchor', pos === 0 ? 'start' : pos === xLabelsIdx.length - 1 ? 'end' : 'middle');
+    txt.style.pointerEvents = 'none';
     txt.textContent = formatDateShort(c.date);
     svg.appendChild(txt);
   });
 
   container.appendChild(svg);
 
-  // Интерактивное ведение пальцем / курсором по графику
-  let activeIdx = coords.length - 1;
+  let selectedIdx = coords.length - 1;
+  let isDragging = false;
 
-  function highlight(idx) {
-    activeIdx = idx;
+  function selectIndex(idx, notify = true) {
+    selectedIdx = idx;
     const c = coords[idx];
+    const isPeak = idx === peakIdx;
     crosshair.setAttribute('x1', c.x.toFixed(1));
     crosshair.setAttribute('x2', c.x.toFixed(1));
-    crosshair.style.opacity = '1';
-    dotEls.forEach((el, i) => {
-      el.setAttribute('r', i === idx ? '8' : i === peakIdx ? '5' : '3.5');
-    });
-    if (onSelect) onSelect(c);
+    activeRing.setAttribute('cx', c.x.toFixed(1));
+    activeRing.setAttribute('cy', c.y.toFixed(1));
+    activeRing.setAttribute('fill', isPeak ? 'rgba(43, 178, 76, 0.22)' : 'rgba(10, 10, 10, 0.1)');
+    activeDot.setAttribute('cx', c.x.toFixed(1));
+    activeDot.setAttribute('cy', c.y.toFixed(1));
+    activeDot.setAttribute('fill', isPeak ? '#2BB24C' : '#0A0A0A');
+    if (notify && onSelect) onSelect(c);
   }
 
-  function locateFromClientX(clientX) {
+  // Начально выделяем последнюю точку
+  selectIndex(selectedIdx, false);
+
+  function nearestIndex(clientX) {
     const rect = svg.getBoundingClientRect();
-    const relX = ((clientX - rect.left) / rect.width) * W;
+    if (!rect.width) return selectedIdx;
+    const relX = Math.max(0, Math.min(W, ((clientX - rect.left) / rect.width) * W));
     let best = 0;
     let minD = Infinity;
-    coords.forEach((c, i) => {
-      const d = Math.abs(c.x - relX);
+    for (let i = 0; i < coords.length; i++) {
+      const d = Math.abs(coords[i].x - relX);
       if (d < minD) { minD = d; best = i; }
-    });
-    if (best !== activeIdx || crosshair.style.opacity === '0') {
-      highlight(best);
     }
+    return best;
   }
 
   svg.addEventListener('pointerdown', (e) => {
-    locateFromClientX(e.clientX);
+    isDragging = true;
+    try { svg.setPointerCapture(e.pointerId); } catch {}
+    const idx = nearestIndex(e.clientX);
+    selectIndex(idx, true);
   });
+
   svg.addEventListener('pointermove', (e) => {
-    if (e.buttons > 0 || e.pointerType === 'mouse') {
-      locateFromClientX(e.clientX);
-    }
-  });
-  svg.addEventListener('pointerleave', () => {
-    crosshair.style.opacity = '0';
-    dotEls.forEach((el, i) => {
-      el.setAttribute('r', i === peakIdx || i === coords.length - 1 ? '5.5' : '3.5');
-    });
-    if (onSelect) onSelect(coords[coords.length - 1], true);
-  });
-}
-
-// Лаконичный график ритма тренировок по месяцам (вертикальные плоские столбики)
-export function renderMonthlyChart(container, months) {
-  container.innerHTML = '';
-  if (!months || months.length === 0) return;
-
-  const maxCount = Math.max(1, ...months.map(m => m.count));
-  const W = 680;
-  const H = 196;
-  const padT = 32;
-  const padB = 38;
-  const innerH = H - padT - padB;
-  const gap = 10;
-  const barW = (W - gap * (months.length - 1)) / months.length;
-
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const svg = document.createElementNS(svgNS, 'svg');
-  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-  svg.setAttribute('class', 'chart-svg');
-
-  months.forEach((m, i) => {
-    const x = i * (barW + gap);
-    const h = m.count === 0 ? 6 : Math.max(18, (m.count / maxCount) * innerH);
-    const y = padT + (innerH - h);
-
-    const rect = document.createElementNS(svgNS, 'rect');
-    rect.setAttribute('x', x.toFixed(1));
-    rect.setAttribute('y', y.toFixed(1));
-    rect.setAttribute('width', barW.toFixed(1));
-    rect.setAttribute('height', h.toFixed(1));
-    rect.setAttribute('rx', '7');
-    rect.setAttribute('fill', m.count === 0 ? 'rgba(10,10,10,0.06)' : m.count === maxCount ? '#2BB24C' : '#0A0A0A');
-    svg.appendChild(rect);
-
-    if (m.count > 0) {
-      const valTxt = document.createElementNS(svgNS, 'text');
-      valTxt.setAttribute('x', (x + barW / 2).toFixed(1));
-      valTxt.setAttribute('y', (y - 9).toFixed(1));
-      valTxt.setAttribute('text-anchor', 'middle');
-      valTxt.setAttribute('fill', m.count === maxCount ? '#1A7F37' : '#0A0A0A');
-      valTxt.setAttribute('font-size', '24');
-      valTxt.setAttribute('font-weight', '600');
-      valTxt.setAttribute('font-family', 'Geologica, system-ui, sans-serif');
-      valTxt.textContent = String(m.count);
-      svg.appendChild(valTxt);
-    }
-
-    const lbl = document.createElementNS(svgNS, 'text');
-    lbl.setAttribute('x', (x + barW / 2).toFixed(1));
-    lbl.setAttribute('y', H - 8);
-    lbl.setAttribute('text-anchor', 'middle');
-    lbl.setAttribute('fill', '#6B6F76');
-    lbl.setAttribute('font-size', '22');
-    lbl.setAttribute('font-family', 'Geologica, system-ui, sans-serif');
-    lbl.textContent = m.label;
-    svg.appendChild(lbl);
+    if (!isDragging) return;
+    const idx = nearestIndex(e.clientX);
+    if (idx !== selectedIdx) selectIndex(idx, true);
   });
 
-  container.appendChild(svg);
+  const endDrag = (e) => {
+    if (!isDragging) return;
+    isDragging = false;
+    try { svg.releasePointerCapture(e.pointerId); } catch {}
+    // Выбранная точка остаётся аккуратно зафиксированной!
+  };
+  svg.addEventListener('pointerup', endDrag);
+  svg.addEventListener('pointercancel', endDrag);
 }
 
 export function formatChartValue(point, unit, metric) {
